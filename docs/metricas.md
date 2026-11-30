@@ -2,7 +2,7 @@
 
 | Métrica | Tipo | Meta | Valor atual | Fonte | Decisão que apoia |
 |---|---|---|---|---|---|
-| Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 92,8% PIT (64/69); 95,7% mutador local | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
+| Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 92,8% PIT na v1.0.0 (64/69); 97,9% mutador local após a 2ª revisão (93/95) | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
 | Cobertura de ramos do `domain` | Produto | ≥ 85% | 94,4% (51/54) | job build | Bloquear merge |
 | Falsos SEGURO conhecidos | Produto (segurança/confiabilidade) | 0 | 0 | propriedades P2–P5 | Release só com zero |
 | Restaurantes sem informação / total da busca | Produto (completude dos dados) | ≤ 70% | medir por bairro (dados da comunidade OSM) | API | Incentivar marcações diet:* no OpenStreetMap e cadastro direto pelos restaurantes |
@@ -11,7 +11,7 @@
 | Frequência de deploy (releases) | Processo (DORA) | ≥ 1/semana | tags `v*` | GitHub Releases | Ajustar tamanho do lote |
 | Taxa de falha de mudança | Processo (DORA) | ≤ 15% | commits `fix` / merges | Git | Reforçar revisão |
 | Tempo da consulta ao OpenStreetMap | Produto (eficiência) | 1ª busca da região ≤ 15 s; seguintes ≤ 1 s | 13 s na 1ª (medido, `docs/desempenho-osm.md`); cache nas seguintes | Micrometer | Ajustar cache, raio e servidor espelho |
-| Tempo do pipeline | Processo | ≤ 10 min | ver Actions | GitHub Actions | PIT incremental se passar |
+| Tempo do pipeline | Processo | ≤ 10 min | 1 min 33 s (CI #5, 30/11) | GitHub Actions | PIT incremental se passar |
 
 Cobertura (preencher após rodar `mvn verify` em cada tag):
 
