@@ -54,4 +54,20 @@ class SafetyEvaluatorTest {
         assertEquals(Verdict.SEGURO,
                 evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.CELIACO)).verdict());
     }
+
+    @Test
+    @DisplayName("Traços de glúten tornam o prato INSEGURO para celíaco (restrição severa)")
+    void tracosParaRestricaoSeveraSaoInseguros() {
+        Dish dish = prato(nenhum(), EnumSet.of(Allergen.GLUTEN), true);
+        assertEquals(Verdict.INSEGURO,
+                evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.CELIACO)).verdict());
+    }
+
+    @Test
+    @DisplayName("Traços de lactose geram ATENCAO para intolerância leve")
+    void tracosParaRestricaoLeveGeramAtencao() {
+        Dish dish = prato(nenhum(), EnumSet.of(Allergen.LACTOSE), true);
+        assertEquals(Verdict.ATENCAO,
+                evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.INTOLERANCIA_LACTOSE)).verdict());
+    }
 }
