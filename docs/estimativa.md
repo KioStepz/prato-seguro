@@ -1,6 +1,6 @@
 # Estimativa e planejamento
 
-Técnica: **story points** (Fibonacci, planning poker). Velocidade usada para o plano: 13 pontos/semana.
+Técnica: **story points** (Fibonacci), estimados individualmente por comparação com a história de referência H2 (3 pontos). Velocidade usada para o plano: 13 pontos/semana.
 
 | História | Pontos estimados | Pontos realizados* | Horas realizadas* |
 |---|---|---|---|

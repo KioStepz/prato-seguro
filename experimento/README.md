@@ -34,11 +34,23 @@ As propriedades **P4** e **P5** falharam na primeira execução (`resultados/02-
 | TDD da linha de base (8 testes) | **0** — defeito passa despercebido |
 | Final (33 testes) | **4** — `tracoLeveESevero`, `motivosCompletos`, P4, P5 |
 
+### Resultado oficial do PIT (v1.0.0)
+
+| Medida | Valor |
+|---|---|
+| Mutantes gerados (STRONGER) | 69 |
+| Mortos | 64 |
+| Sobreviventes | 2 |
+| Sem cobertura | 3 |
+| **Mutation score** | **92,8%** (gate: 85%) |
+
+Os 5 não mortos: 1 em `SafetyEvaluator:60` (equivalente, o mesmo apontado pelo mutador local) e 4 em `UserProfile:45`, na comparação de severidade entre restrições que cobrem o mesmo alérgeno. Hoje nenhum alérgeno pertence a duas restrições, então o ramo é inalcançável com os dados atuais; ele passa a importar com a SM-02 (APLV), que deve vir com testes para esse caso.
+
 ## Conclusão
 
 Hipótese confirmada nas duas partes. O controle mostra que o ganho vem da suíte, não da mudança no código (69,6% vs 95,7% sobre o mesmo código). O defeito real não era um mutante: nenhum operador clássico o gera. Foi a propriedade de monotonicidade (P5) que o achou, e os mutantes sobreviventes guiaram os casos de valor limite. As duas técnicas se complementam.
 
-**Limitações**: o mutador local tem menos operadores que o PIT; o número oficial deve ser o do PIT no CI. Cobertura (JaCoCo) de cada etapa: rodar `mvn verify` em `v0.1.0` e `v1.0.0` e registrar em `docs/metricas.md`.
+**Limitações**: o mutador local tem menos operadores que o PIT (46 contra 69 mutantes); o número oficial é o do PIT, 92,8%. A cobertura da `v0.1.0` ainda precisa ser medida (`docs/metricas.md`).
 
 ## Próximo passo
 

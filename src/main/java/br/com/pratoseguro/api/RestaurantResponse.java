@@ -7,7 +7,14 @@ import java.util.List;
 public record RestaurantResponse(String id, String nome, String bairro, String cidade,
                                  long pratosSeguros, long pratosAtencao, List<DishResponse> pratos) {
 
+    public RestaurantResponse {
+        pratos = List.copyOf(pratos);
+    }
+
     public record DishResponse(String nome, String veredito, List<String> motivos) {
+        public DishResponse {
+            motivos = List.copyOf(motivos);
+        }
     }
 
     static RestaurantResponse from(RestaurantMatch m) {

@@ -8,12 +8,12 @@ Projeto A3 de **Gestão e Qualidade de Software (2026/2)**, caminho **Solução 
 
 ## Como rodar
 
-Requisitos: Java 21 e Maven 3.9+.
+Requisitos: Java 21. Maven 3.9+ é opcional: no Windows, `mvnw.cmd` baixa o Maven na primeira execução.
 
 ```bash
-mvn spring-boot:run          # sobe em http://localhost:8080
+mvn spring-boot:run          # sobe em http://localhost:8080   (Windows sem Maven: mvnw.cmd spring-boot:run)
 mvn verify                   # testes (JUnit + Cucumber), cobertura, análise estática e gates
-mvn test-compile org.pitest:pitest-maven:mutationCoverage   # teste de mutação (PIT)
+mvn verify -Pmutacao         # tudo acima + teste de mutação (PIT) com gate de 85%
 ```
 
 Relatórios gerados:
@@ -81,6 +81,6 @@ Para o gate bloquear de fato, ative em **Settings → Branches → Branch protec
 
 Justificativa: time pequeno, prazo de semanas e um único produto implantável. Git Flow traria branches de longa duração (`develop`, `release/*`) sem ganho para esse contexto.
 
-## Equipe
+## Autor
 
-Squad nº __ · _nomes e RAs dos integrantes_
+Caio Passos Duarte Vicente · RA 825145068 · Squad nº __

@@ -2,8 +2,8 @@
 
 | Métrica | Tipo | Meta | Valor atual | Fonte | Decisão que apoia |
 |---|---|---|---|---|---|
-| Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 95,7% local (PIT: ver CI) | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
-| Cobertura de ramos do `domain` | Produto | ≥ 85% | ver JaCoCo `v1.0.0` | job build | Bloquear merge |
+| Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 92,8% PIT (64/69); 95,7% mutador local | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
+| Cobertura de ramos do `domain` | Produto | ≥ 85% | 94,4% (51/54) | job build | Bloquear merge |
 | Falsos SEGURO conhecidos | Produto (segurança/confiabilidade) | 0 | 0 | propriedades P2–P5 | Release só com zero |
 | Pratos DESCONHECIDO / total | Produto (completude dos dados) | ≤ 20% | 1/16 nos dados fictícios | API | Priorizar contato com restaurantes |
 | Buscas sem resultado | Produto (uso) | ≤ 15% | `/actuator/metrics/pratoseguro.buscas` | Micrometer | Priorizar cadastro de restaurantes por restrição |
@@ -14,7 +14,9 @@
 
 Cobertura (preencher após rodar `mvn verify` em cada tag):
 
-| Tag | Linhas `domain` | Ramos `domain` | Mutação local |
-|---|---|---|---|
-| v0.1.0 | __% | __% | 70,0% |
-| v1.0.0 | __% | __% | 95,7% |
+| Tag | Linhas `domain` | Ramos `domain` | Mutação local | Mutação PIT |
+|---|---|---|---|---|
+| v0.1.0 | __% | __% | 70,0% | __% |
+| v1.0.0 | 99,1% (113/114) | 94,4% (51/54) | 95,7% | 92,8% (64/69) |
+
+Medido em 29/11/2026 com `mvnw.cmd verify` e `pitest:mutationCoverage` (Windows, JDK 21). Para preencher a v0.1.0: `git checkout v0.1.0`, rodar os mesmos comandos e voltar com `git checkout main`.
