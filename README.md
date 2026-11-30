@@ -1,0 +1,86 @@
+# Prato Seguro
+
+Encontre restaurantes com pratos seguros para a sua restrição alimentar: doença celíaca, intolerância à lactose, alergia a frutos do mar, peixe, amendoim, castanhas, ovo ou soja.
+
+Projeto A3 de **Gestão e Qualidade de Software (2026/2)**, caminho **Solução nova**, Carta de Inovação **Teste além da cobertura**.
+
+> Se este software falhar, um celíaco pode comer glúten achando que o prato era seguro. Por isso a regra central do sistema é: **na dúvida, nunca "Seguro"**.
+
+## Como rodar
+
+Requisitos: Java 21 e Maven 3.9+.
+
+```bash
+mvn spring-boot:run          # sobe em http://localhost:8080
+mvn verify                   # testes (JUnit + Cucumber), cobertura, análise estática e gates
+mvn test-compile org.pitest:pitest-maven:mutationCoverage   # teste de mutação (PIT)
+```
+
+Relatórios gerados:
+
+| Relatório | Caminho |
+|---|---|
+| Cobertura (JaCoCo) | `target/site/jacoco/index.html` |
+| Cenários BDD (Cucumber) | `target/cucumber-report.html` |
+| Mutação (PIT) | `target/pit-reports/index.html` |
+| Análise estática (SpotBugs) | `target/spotbugsXml.xml` |
+
+### API
+
+| Método | Rota | Exemplo |
+|---|---|---|
+| GET | `/api/restricoes` | lista as restrições aceitas |
+| GET | `/api/restaurantes` | `/api/restaurantes?restricoes=CELIACO&restricoes=INTOLERANCIA_LACTOSE&severas=INTOLERANCIA_LACTOSE` |
+| GET | `/actuator/health`, `/actuator/metrics/pratoseguro.buscas` | saúde e métrica de buscas com/sem resultado |
+
+## Regras do módulo crítico (`SafetyEvaluator`)
+
+| Situação do prato | Veredito |
+|---|---|
+| Restaurante não declarou alérgenos | **DESCONHECIDO** (nunca Seguro) |
+| Contém um alérgeno do perfil | **INSEGURO** |
+| Pode conter traços e a restrição é severa (celíaco, alergias) | **INSEGURO** |
+| Pode conter traços e a restrição é leve (lactose, por padrão) | **ATENÇÃO** |
+| Informação verificada há mais de 180 dias (ou sem data) | **ATENÇÃO** |
+| Nenhum dos casos acima | **SEGURO** |
+
+## Estrutura
+
+```
+src/main/java/br/com/pratoseguro/
+  domain/        regras de negócio em Java puro (módulo crítico, alvo dos gates)
+  api/           controller REST e DTOs
+  repository/    dados fictícios em memória
+  config/        ligação do domínio com o Spring
+src/main/resources/static/index.html   tela de busca
+src/test/java/.../domain/              testes unitários (TDD) e baseados em propriedades
+src/test/resources/features/           cenários BDD em português (Gherkin)
+experimento/                           Carta de Inovação: mutador local e resultados
+docs/                                  plano de testes, atas, mudanças, retrospectiva
+.github/workflows/                     CI com quality gates e release
+```
+
+## Quality gates (bloqueiam o merge)
+
+| Gate | Meta | Ferramenta |
+|---|---|---|
+| Testes unitários, de API e BDD | 100% passando | JUnit 5, Cucumber |
+| Cobertura de linhas do pacote `domain` | ≥ 90% | JaCoCo |
+| Cobertura de ramos do pacote `domain` | ≥ 85% | JaCoCo |
+| Mutation score do pacote `domain` | ≥ 85% | PIT |
+| Bugs de prioridade média/alta | 0 | SpotBugs |
+
+Para o gate bloquear de fato, ative em **Settings → Branches → Branch protection rules** da `main`: *Require a pull request before merging* e *Require status checks to pass* com os jobs `Build, testes, cobertura e análise estática` e `Quality gate de mutação (PIT)`.
+
+## Fluxo de trabalho (trunk-based)
+
+- `main` sempre verde e implantável.
+- Branches curtas `feature/<assunto>`, `fix/<assunto>`, `experimento/<assunto>`, com vida de no máximo 2 dias, integradas por pull request.
+- Commits no padrão Conventional Commits (`feat`, `fix`, `test`, `refactor`, `ci`, `docs`). No TDD, `test(red)` e `feat(green)` marcam o ciclo.
+- Tags semânticas: `v0.1.0` = linha de base do experimento; `v1.0.0` = versão após o experimento. Cada tag `v*` gera uma release com o jar.
+
+Justificativa: time pequeno, prazo de semanas e um único produto implantável. Git Flow traria branches de longa duração (`develop`, `release/*`) sem ganho para esse contexto.
+
+## Equipe
+
+Squad nº __ · _nomes e RAs dos integrantes_
