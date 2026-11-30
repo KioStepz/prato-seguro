@@ -17,7 +17,7 @@
 
 | Nível | Quantidade | Onde |
 |---|---|---|
-| Unitários de exemplo (TDD + limites) | 28 | `src/test/java/.../domain/*Test.java` |
+| Unitários de exemplo (TDD + limites) | 30 | `src/test/java/.../domain/*Test.java` |
 | Propriedades (2.000 casos cada) | 5 | `SafetyEvaluatorPropertiesTest` |
 | API (Spring + MockMvc) | 3 | `api/RestaurantControllerTest` |
 | BDD (cenários Gherkin) | 8 execuções (6 cenários, um deles esquema com 3 exemplos) | `src/test/resources/features` |
@@ -30,7 +30,7 @@
 | Declaração do restaurante | declarado | não declarado (→ DESCONHECIDO) |
 | `contém` × perfil | sem interseção; com interseção (→ INSEGURO) | — |
 | `pode conter` × perfil | sem interseção; interseção leve (→ ATENÇÃO); interseção severa (→ INSEGURO); leve + severa (→ INSEGURO) | — |
-| Data de verificação | ≤ 180 dias | > 180 dias; nula (→ ATENÇÃO) |
+| Data de verificação | ≤ 180 dias | > 180 dias; nula; no futuro (→ ATENÇÃO) |
 
 ## Caixa preta — valores limite (prazo de 180 dias)
 
@@ -41,6 +41,8 @@
 | VL-03 | 180 | SEGURO | `cento80Dias` |
 | VL-04 | 181 | ATENÇÃO + motivo | `cento81Dias` |
 | VL-05 | sem data | ATENÇÃO | `semData` |
+| VL-07 | amanhã (futuro) | ATENÇÃO + motivo | `dataNoFuturoUmDia` |
+| VL-08 | 1 ano no futuro | ATENÇÃO | `dataNoFuturoUmAno` |
 
 ## Caixa branca
 

@@ -71,6 +71,22 @@ class SafetyEvaluatorBoundaryTest {
     }
 
     @Test
+    @DisplayName("VL-07: data de verificação amanhã (futuro) é inválida e vira ATENCAO, com motivo")
+    void dataNoFuturoUmDia() {
+        Dish d = new Dish("Arroz", Set.of(), Set.of(), true, HOJE.plusDays(1));
+        SafetyAssessment a = evaluator.evaluate(d, celiaco);
+        assertEquals(Verdict.ATENCAO, a.verdict());
+        assertEquals(List.of("Data de verificação da informação é inválida (no futuro)"), a.reasons());
+    }
+
+    @Test
+    @DisplayName("VL-08: data de verificação um ano no futuro (erro de digitação) nunca vira SEGURO")
+    void dataNoFuturoUmAno() {
+        Dish d = new Dish("Arroz", Set.of(), Set.of(), true, HOJE.plusYears(1));
+        assertEquals(Verdict.ATENCAO, evaluator.evaluate(d, celiaco).verdict());
+    }
+
+    @Test
     @DisplayName("VL-06: prato INSEGURO continua INSEGURO mesmo com informação antiga")
     void inseguroNaoViraAtencao() {
         Dish d = new Dish("Pão", Set.of(Allergen.GLUTEN), Set.of(), true, HOJE.minusDays(400));
@@ -93,7 +109,7 @@ class SafetyEvaluatorBoundaryTest {
         Dish d = new Dish("Lasanha", Set.of(Allergen.GLUTEN, Allergen.LACTOSE, Allergen.OVO), Set.of(), true, HOJE);
         SafetyAssessment a = evaluator.evaluate(d, p);
         assertEquals(Verdict.INSEGURO, a.verdict());
-        assertEquals(List.of("Contém GLUTEN", "Contém LACTOSE"), a.reasons());
+        assertEquals(List.of("Contém glúten", "Contém lactose"), a.reasons());
     }
 
     @Test
@@ -112,6 +128,6 @@ class SafetyEvaluatorBoundaryTest {
         Dish d = new Dish("Arroz", Set.of(), EnumSet.of(Allergen.LACTOSE, Allergen.CRUSTACEOS), true, HOJE);
         SafetyAssessment a = evaluator.evaluate(d, p);
         assertEquals(Verdict.INSEGURO, a.verdict());
-        assertEquals(List.of("Pode conter traços de LACTOSE", "Pode conter traços de CRUSTACEOS"), a.reasons());
+        assertEquals(List.of("Pode conter traços de lactose", "Pode conter traços de crustáceos (camarão, lagosta, caranguejo)"), a.reasons());
     }
 }

@@ -9,7 +9,7 @@ Funcionalidade: Saber se um prato é seguro para a minha restrição
     E o restaurante informou que o prato "Lasanha" contém "glúten"
     Quando eu consulto o prato
     Então o app mostra o prato como "inseguro"
-    E explica o motivo "Contém GLUTEN"
+    E explica o motivo "Contém glúten"
 
   Cenário: Prato sem informação do restaurante nunca aparece como seguro
     Dado que eu tenho "alergia a frutos do mar"

@@ -40,7 +40,7 @@ public class SafetyEvaluator {
         List<String> motivos = new ArrayList<>();
         for (Allergen a : dish.contains()) {
             if (alergenosDoPerfil.contains(a)) {
-                motivos.add("Contém " + a);
+                motivos.add("Contém " + a.nomeExibicao());
             }
         }
         return motivos.isEmpty() ? Optional.empty() : Optional.of(new SafetyAssessment(Verdict.INSEGURO, motivos));
@@ -56,7 +56,7 @@ public class SafetyEvaluator {
         for (Allergen a : dish.mayContain()) {
             if (alergenosDoPerfil.contains(a)) {
                 Verdict v = profile.severityFor(a).orElseThrow() == Severity.SEVERA ? Verdict.INSEGURO : Verdict.ATENCAO;
-                motivos.add("Pode conter traços de " + a);
+                motivos.add("Pode conter traços de " + a.nomeExibicao());
                 if (pior == null || v.compareTo(pior) > 0) {
                     pior = v;
                 }
@@ -65,17 +65,29 @@ public class SafetyEvaluator {
         return pior == null ? Optional.empty() : Optional.of(new SafetyAssessment(pior, motivos));
     }
 
+    /**
+     * Verifica se a INFORMAÇÃO de alérgenos do prato ainda é confiável, pela data em que o
+     * restaurante a verificou. Não tem relação com a validade ou o frescor dos ingredientes.
+     */
     private SafetyAssessment checkFreshness(Dish dish) {
-        if (isOutdated(dish.lastVerified())) {
+        LocalDate hoje = LocalDate.now(clock);
+        if (dish.lastVerified() != null && dish.lastVerified().isAfter(hoje)) {
+            return assessment(Verdict.ATENCAO, "Data de verificação da informação é inválida (no futuro)");
+        }
+        if (isOutdated(dish.lastVerified(), hoje)) {
             return assessment(Verdict.ATENCAO,
                     "Informação verificada há mais de " + DIAS_VALIDADE_INFORMACAO + " dias");
         }
         return new SafetyAssessment(Verdict.SEGURO, List.of());
     }
 
-    private boolean isOutdated(LocalDate lastVerified) {
+    /**
+     * Indica se a informação de alérgenos está desatualizada: sem data de verificação ou
+     * verificada há mais de {@link #DIAS_VALIDADE_INFORMACAO} dias. Não se refere aos ingredientes.
+     */
+    private boolean isOutdated(LocalDate lastVerified, LocalDate hoje) {
         return lastVerified == null
-                || ChronoUnit.DAYS.between(lastVerified, LocalDate.now(clock)) > DIAS_VALIDADE_INFORMACAO;
+                || ChronoUnit.DAYS.between(lastVerified, hoje) > DIAS_VALIDADE_INFORMACAO;
     }
 
     private static SafetyAssessment assessment(Verdict verdict, String reason) {
