@@ -1,39 +1,73 @@
 package br.com.pratoseguro.domain;
 
 import java.time.Clock;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
-/** Módulo crítico: decide se um prato é seguro para o perfil do usuário. */
+/**
+ * Módulo crítico: decide se um prato é seguro para o perfil do usuário.
+ *
+ * <p>Princípio de projeto: na dúvida, nunca SEGURO. Um falso "seguro" pode levar
+ * um celíaco ou alérgico a uma reação grave.
+ */
 public class SafetyEvaluator {
+
+    /** Prazo em dias em que a declaração de alérgenos do restaurante é considerada atual. */
+    public static final int DIAS_VALIDADE_INFORMACAO = 180;
 
     private final Clock clock;
 
     public SafetyEvaluator(Clock clock) {
-        this.clock = clock;
+        this.clock = Objects.requireNonNull(clock);
     }
 
     public SafetyAssessment evaluate(Dish dish, UserProfile profile) {
         if (!dish.allergenInfoDeclared()) {
-            return new SafetyAssessment(Verdict.DESCONHECIDO,
-                    List.of("O restaurante não informou os alérgenos deste prato"));
+            return assessment(Verdict.DESCONHECIDO, "O restaurante não informou os alérgenos deste prato");
         }
+        Set<Allergen> alergenosDoPerfil = profile.allergens();
+        return checkIngredients(dish, alergenosDoPerfil)
+                .or(() -> checkTraces(dish, profile, alergenosDoPerfil))
+                .orElseGet(() -> checkFreshness(dish));
+    }
+
+    private Optional<SafetyAssessment> checkIngredients(Dish dish, Set<Allergen> alergenosDoPerfil) {
         for (Allergen a : dish.contains()) {
-            if (profile.allergens().contains(a)) {
-                return new SafetyAssessment(Verdict.INSEGURO, List.of("Contém " + a));
+            if (alergenosDoPerfil.contains(a)) {
+                return Optional.of(assessment(Verdict.INSEGURO, "Contém " + a));
             }
         }
+        return Optional.empty();
+    }
+
+    private Optional<SafetyAssessment> checkTraces(Dish dish, UserProfile profile, Set<Allergen> alergenosDoPerfil) {
         for (Allergen a : dish.mayContain()) {
-            if (profile.allergens().contains(a)) {
-                if (profile.severityFor(a).orElseThrow() == Severity.SEVERA) {
-                    return new SafetyAssessment(Verdict.INSEGURO, List.of("Pode conter traços de " + a));
-                }
-                return new SafetyAssessment(Verdict.ATENCAO, List.of("Pode conter traços de " + a));
+            if (alergenosDoPerfil.contains(a)) {
+                Verdict v = profile.severityFor(a).orElseThrow() == Severity.SEVERA ? Verdict.INSEGURO : Verdict.ATENCAO;
+                return Optional.of(assessment(v, "Pode conter traços de " + a));
             }
         }
-        if (dish.lastVerified() == null
-                || java.time.temporal.ChronoUnit.DAYS.between(dish.lastVerified(), java.time.LocalDate.now(clock)) > 180) {
-            return new SafetyAssessment(Verdict.ATENCAO, List.of("Informação verificada há mais de 180 dias"));
+        return Optional.empty();
+    }
+
+    private SafetyAssessment checkFreshness(Dish dish) {
+        if (isOutdated(dish.lastVerified())) {
+            return assessment(Verdict.ATENCAO,
+                    "Informação verificada há mais de " + DIAS_VALIDADE_INFORMACAO + " dias");
         }
         return new SafetyAssessment(Verdict.SEGURO, List.of());
+    }
+
+    private boolean isOutdated(LocalDate lastVerified) {
+        return lastVerified == null
+                || ChronoUnit.DAYS.between(lastVerified, LocalDate.now(clock)) > DIAS_VALIDADE_INFORMACAO;
+    }
+
+    private static SafetyAssessment assessment(Verdict verdict, String reason) {
+        return new SafetyAssessment(verdict, List.of(reason));
     }
 }
