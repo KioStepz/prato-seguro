@@ -22,6 +22,14 @@ public class SafetyEvaluator {
                 return new SafetyAssessment(Verdict.INSEGURO, List.of("Contém " + a));
             }
         }
+        for (Allergen a : dish.mayContain()) {
+            if (profile.allergens().contains(a)) {
+                if (profile.severityFor(a).orElseThrow() == Severity.SEVERA) {
+                    return new SafetyAssessment(Verdict.INSEGURO, List.of("Pode conter traços de " + a));
+                }
+                return new SafetyAssessment(Verdict.ATENCAO, List.of("Pode conter traços de " + a));
+            }
+        }
         return new SafetyAssessment(Verdict.SEGURO, List.of());
     }
 }
