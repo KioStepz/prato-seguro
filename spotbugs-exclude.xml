@@ -16,4 +16,9 @@
         </Or>
         <Bug pattern="EI_EXPOSE_REP2"/>
     </Match>
+    <!-- HttpSecurity.build() declara "throws Exception"; a configuração do Spring Security precisa repassar. -->
+    <Match>
+        <Class name="br.com.pratoseguro.config.SecurityConfig"/>
+        <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/>
+    </Match>
 </FindBugsFilter>

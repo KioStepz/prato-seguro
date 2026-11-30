@@ -4,12 +4,13 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.eq;
 
 import br.com.pratoseguro.domain.Allergen;
 import br.com.pratoseguro.domain.DietDeclaration;
@@ -26,11 +27,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** API com o OpenStreetMap substituído por um dublê: nenhum teste acessa a internet. */
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class RestaurantControllerTest {
 
     @Autowired
@@ -54,7 +57,7 @@ class RestaurantControllerTest {
 
     @Test
     void buscaOrdenaPorDistanciaComVereditoEMapa() throws Exception {
-        when(osm.restaurantsNear(any(), anyInt())).thenReturn(List.of(LONGE_SEM_GLUTEN, PERTO_SEM_INFO));
+        when(osm.restaurantsNear(any())).thenReturn(List.of(LONGE_SEM_GLUTEN, PERTO_SEM_INFO));
         mvc.perform(get("/api/restaurantes").param("restricoes", "CELIACO")
                         .param("lat", "-23.5503").param("lon", "-46.6339"))
                 .andExpect(status().isOk())
@@ -70,7 +73,7 @@ class RestaurantControllerTest {
 
     @Test
     void restauranteForaDoRaioNaoAparece() throws Exception {
-        when(osm.restaurantsNear(any(), anyInt())).thenReturn(List.of(LONGE_SEM_GLUTEN, PERTO_SEM_INFO));
+        when(osm.restaurantsNear(any())).thenReturn(List.of(LONGE_SEM_GLUTEN, PERTO_SEM_INFO));
         mvc.perform(get("/api/restaurantes").param("restricoes", "CELIACO")
                         .param("lat", "-23.5503").param("lon", "-46.6339").param("raioKm", "0.5"))
                 .andExpect(status().isOk())
@@ -102,7 +105,7 @@ class RestaurantControllerTest {
 
     @Test
     void openStreetMapForaDoArRetorna503() throws Exception {
-        when(osm.restaurantsNear(any(), anyInt())).thenThrow(new OsmIndisponivelException("fora", null));
+        when(osm.restaurantsNear(any())).thenThrow(new OsmIndisponivelException("fora", null));
         mvc.perform(get("/api/restaurantes").param("restricoes", "CELIACO").param("lat", "-23.5").param("lon", "-46.6"))
                 .andExpect(status().isServiceUnavailable());
     }
@@ -119,5 +122,22 @@ class RestaurantControllerTest {
     @Test
     void enderecoMuitoCurtoRetorna400() throws Exception {
         mvc.perform(get("/api/local").param("q", "ab")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void raioPadraoEhCincoQuilometros() throws Exception {
+        Place aQuatroKm = new Place("node/9", "A quatro km", null, null, new GeoPoint(-23.5863, -46.6339),
+                new DietDeclaration(Map.of(Allergen.GLUTEN, DietSupport.ONLY)), null);
+        when(osm.restaurantsNear(any())).thenReturn(List.of(aQuatroKm));
+        mvc.perform(get("/api/restaurantes").param("restricoes", "CELIACO").param("lat", "-23.5503").param("lon", "-46.6339"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void prepararComecaABuscaEmSegundoPlano() throws Exception {
+        mvc.perform(get("/api/preparar").param("lat", "-23.5503").param("lon", "-46.6339"))
+                .andExpect(status().isAccepted());
+        verify(osm).preparar(eq(new GeoPoint(-23.5503, -46.6339)));
     }
 }

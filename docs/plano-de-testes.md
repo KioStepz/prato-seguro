@@ -19,8 +19,9 @@
 |---|---|---|
 | Unitários de exemplo (TDD + limites) | 63 | `src/test/java/.../domain/*Test.java` |
 | Propriedades (2.000 casos cada) | 5 | `SafetyEvaluatorPropertiesTest` |
-| API (Spring + MockMvc, OSM substituído por dublê) | 9 | `api/RestaurantControllerTest` |
-| Leitor do OpenStreetMap (JSON de exemplo) | 6 | `osm/OsmJsonTest` |
+| API (Spring + MockMvc, OSM substituído por dublê) | 11 | `api/RestaurantControllerTest` |
+| Segurança (login Google simulado) | 6 | `api/SegurancaTest` |
+| Integração OpenStreetMap (leitor JSON e servidor espelho, sem internet) | 9 | `osm/OsmJsonTest`, `osm/OsmHttpGatewayTest` |
 | BDD (cenários Gherkin) | 8 execuções (6 cenários, um deles esquema com 3 exemplos) | `src/test/resources/features` |
 
 ## Caixa preta — partições de equivalência

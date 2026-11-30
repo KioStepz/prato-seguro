@@ -1,6 +1,7 @@
 package br.com.pratoseguro.api;
 
 import br.com.pratoseguro.domain.GeoPoint;
+import br.com.pratoseguro.domain.Place;
 import br.com.pratoseguro.domain.RestaurantFinder;
 import br.com.pratoseguro.domain.Restriction;
 import br.com.pratoseguro.domain.Severity;
@@ -52,7 +53,7 @@ public class RestaurantController {
                                       @RequestParam(required = false) List<Restriction> severas,
                                       @RequestParam(required = false) Double lat,
                                       @RequestParam(required = false) Double lon,
-                                      @RequestParam(defaultValue = "3") double raioKm) {
+                                      @RequestParam(defaultValue = "5") double raioKm) {
         if (lat == null || lon == null) {
             throw new IllegalArgumentException("Informe a localização (latitude e longitude)");
         }
@@ -68,7 +69,8 @@ public class RestaurantController {
         }
         UserProfile profile = UserProfile.of(perfil);
         GeoPoint origem = new GeoPoint(lat, lon);
-        List<PlaceResponse> resultado = finder.rankPlaces(osm.restaurantsNear(origem, (int) Math.round(raioKm * 1000)), profile, origem)
+        List<Place> lugares = meterRegistry.timer("pratoseguro.osm.consulta").record(() -> osm.restaurantsNear(origem));
+        List<PlaceResponse> resultado = finder.rankPlaces(lugares == null ? List.of() : lugares, profile, origem)
                 .stream()
                 .filter(m -> m.distanceKm() <= raioKm)
                 .limit(LIMITE_RESULTADOS)
@@ -77,6 +79,13 @@ public class RestaurantController {
         meterRegistry.counter("pratoseguro.buscas", "resultado", resultado.isEmpty() ? "vazio" : "com_resultado")
                 .increment();
         return resultado;
+    }
+
+    /** Começa a buscar restaurantes perto da origem em segundo plano, assim que o local é escolhido. */
+    @GetMapping("/preparar")
+    public ResponseEntity<Void> preparar(@RequestParam double lat, @RequestParam double lon) {
+        osm.preparar(new GeoPoint(lat, lon));
+        return ResponseEntity.accepted().build();
     }
 
     /** Busca de endereço, bairro ou cidade digitado. */

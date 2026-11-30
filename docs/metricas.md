@@ -10,6 +10,7 @@
 | Lead time (commit → main) | Processo (DORA) | ≤ 2 dias | ver PRs | GitHub | Quebrar histórias grandes |
 | Frequência de deploy (releases) | Processo (DORA) | ≥ 1/semana | tags `v*` | GitHub Releases | Ajustar tamanho do lote |
 | Taxa de falha de mudança | Processo (DORA) | ≤ 15% | commits `fix` / merges | Git | Reforçar revisão |
+| Tempo da consulta ao OpenStreetMap | Produto (eficiência) | 1ª busca da região ≤ 15 s; seguintes ≤ 1 s | 13 s na 1ª (medido, `docs/desempenho-osm.md`); cache nas seguintes | Micrometer | Ajustar cache, raio e servidor espelho |
 | Tempo do pipeline | Processo | ≤ 10 min | ver Actions | GitHub Actions | PIT incremental se passar |
 
 Cobertura (preencher após rodar `mvn verify` em cada tag):

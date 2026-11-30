@@ -58,11 +58,31 @@ class OsmJsonTest {
     }
 
     @Test
-    void consultaOverpassUsaRaioECentro() {
-        String q = OsmJson.overpassQuery(new GeoPoint(-23.5503, -46.6339), 3000);
-        assertTrue(q.contains("around:3000,-23.5503000,-46.6339000"));
-        assertTrue(q.contains("around:800,-23.5503000,-46.6339000"));
-        assertTrue(q.contains("[~\"^diet:\"~\".\"]"));
+    void consultaOverpassUsaRetanguloComUmaClausulaPorMarcacao() {
+        GeoPoint paulista = new GeoPoint(-23.5614, -46.6559);
+        String q = OsmJson.overpassQuery(paulista);
+        String grande = OsmJson.bbox(paulista, OsmJson.MEIA_LARGURA_COM_MARCACAO_KM);
+        for (String marcacao : List.of("diet:gluten_free", "diet:lactose_free", "diet:vegan", "diet:vegetarian")) {
+            assertTrue(q.contains("[\"" + marcacao + "\"]"), marcacao);
+        }
+        assertTrue(q.contains("(" + grande + ");"));
+        assertTrue(q.contains("[\"name\"](" + OsmJson.bbox(paulista, OsmJson.MEIA_LARGURA_SEM_MARCACAO_KM) + ")"));
+        assertTrue(q.startsWith("[out:json][timeout:60];"));
+        assertTrue(q.endsWith("out center tags qt;"));
+    }
+
+    @Test
+    void retanguloCobreDezQuilometrosParaCadaLado() {
+        GeoPoint c = new GeoPoint(-23.5614, -46.6559);
+        String[] b = OsmJson.bbox(c, 11.2).split(",");
+        assertTrue(new GeoPoint(Double.parseDouble(b[0]), c.longitude()).distanceKmTo(c) > 10);
+        assertTrue(new GeoPoint(c.latitude(), Double.parseDouble(b[3])).distanceKmTo(c) > 10);
+    }
+
+    @Test
+    void tempoEsgotadoNoServidorViraFalhaENaoListaVazia() {
+        assertThrows(OsmIndisponivelException.class, () -> OsmJson.parsePlaces(
+                "{\"remark\":\"runtime error: Query timed out in \\\"query\\\" at line 1 after 21 seconds.\",\"elements\":[]}"));
     }
 
     @Test

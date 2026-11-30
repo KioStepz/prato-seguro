@@ -8,6 +8,16 @@ Projeto A3 de **Gestão e Qualidade de Software (2026/2)**, caminho **Solução 
 
 ## Como rodar
 
+### 1. Credencial do login com Google (uma vez só)
+
+1. Acesse [console.cloud.google.com](https://console.cloud.google.com), crie um projeto (ex.: `prato-seguro`).
+2. Em **APIs e serviços → Tela de consentimento OAuth** (ou **Google Auth Platform → Branding**): tipo **Externo**, nome do app e seu e-mail. Em **Público/Usuários de teste**, adicione o seu Gmail.
+3. Em **Credenciais → Criar credenciais → ID do cliente OAuth** (ou **Google Auth Platform → Clientes → Criar cliente**): tipo **Aplicativo da Web**.
+4. Em **URIs de redirecionamento autorizados**, adicione exatamente: `http://localhost:8080/login/oauth2/code/google`
+5. Copie o **ID do cliente** e a **chave secreta**. Na raiz do projeto, copie `segredos.exemplo.properties` para `segredos.properties` e cole os dois valores. Esse arquivo está no `.gitignore` e nunca vai para o GitHub.
+
+### 2. Rodar
+
 Requisitos: Java 21. Maven 3.9+ é opcional: no Windows, `mvnw.cmd` baixa o Maven na primeira execução.
 
 ```bash
@@ -30,9 +40,13 @@ Relatórios gerados:
 | Método | Rota | Exemplo |
 |---|---|---|
 | GET | `/api/restricoes` | lista as restrições aceitas |
-| GET | `/api/restaurantes` | `/api/restaurantes?restricoes=CELIACO&lat=-23.5614&lon=-46.6559&raioKm=3` — restaurantes reais do OpenStreetMap, do mais perto ao mais longe, com `veredito`, `motivos`, `distanciaKm`, `mapsUrl` e `osmUrl` |
+| GET | `/api/restaurantes` | `/api/restaurantes?restricoes=CELIACO&lat=-23.5614&lon=-46.6559&raioKm=5` — restaurantes reais do OpenStreetMap, do mais perto ao mais longe, com `veredito`, `motivos`, `distanciaKm`, `mapsUrl` e `osmUrl` |
+| GET | `/api/preparar` | `/api/preparar?lat=-23.5614&lon=-46.6559` — começa a consulta ao OpenStreetMap em segundo plano (responde 202) |
+| GET | `/api/eu` | nome, e-mail e foto do usuário logado |
 | GET | `/api/local` | `/api/local?q=Avenida Paulista` — converte endereço digitado em coordenadas (Nominatim) |
 | GET | `/actuator/health`, `/actuator/metrics/pratoseguro.buscas` | saúde e métrica de buscas com/sem resultado |
+
+Todas as rotas exigem login com conta Google (Spring Security OAuth2), menos `/login.html` e `/actuator/health`; sem login, a API responde 401.
 
 Os dados de restaurantes vêm do [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores, licença ODbL), consultado pela API Overpass; endereços digitados são convertidos pelo Nominatim. Os testes automatizados não acessam a internet: a integração é substituída por um dublê.
 

@@ -17,28 +17,47 @@ import java.util.Map;
 final class OsmJson {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
-    /** Lugares sem nenhuma marcação de dieta só entram até esta distância, para a lista não ficar enorme. */
-    static final int RAIO_MAXIMO_SEM_MARCACAO = 800;
+    /** Meia largura (km) do retângulo de lugares com marcação de dieta: 10 km + folga do arredondamento do cache. */
+    static final double MEIA_LARGURA_COM_MARCACAO_KM = 11.2;
+    /** Meia largura (km) do retângulo de lugares sem marcação: cerca de 800 m + folga do arredondamento. */
+    static final double MEIA_LARGURA_SEM_MARCACAO_KM = 1.6;
+    private static final List<String> MARCACOES = List.of("diet:gluten_free", "diet:lactose_free", "diet:vegan", "diet:vegetarian");
 
     private OsmJson() {
     }
 
     /**
-     * Consulta Overpass: restaurantes/cafés/lanchonetes com alguma marcação diet:* no raio pedido,
-     * mais todos os lugares com nome a até 800 m (ou o raio, se menor).
+     * Consulta Overpass por retângulo (bbox), que medimos ser quase 2x mais rápida que por círculo
+     * (around): restaurantes/cafés/lanchonetes com cada marcação de dieta em ~11 km, mais todos os
+     * lugares com nome em ~1,6 km. A distância exata é calculada depois, no domínio.
      */
-    static String overpassQuery(GeoPoint origem, int raioMetros) {
-        String centro = String.format(Locale.ROOT, "%.7f,%.7f", origem.latitude(), origem.longitude());
-        int raioSemMarcacao = Math.min(raioMetros, RAIO_MAXIMO_SEM_MARCACAO);
-        String tipo = "[\"amenity\"~\"^(restaurant|cafe|fast_food)$\"][\"name\"]";
-        return "[out:json][timeout:25];("
-                + "nwr" + tipo + "[~\"^diet:\"~\".\"](around:" + raioMetros + "," + centro + ");"
-                + "nwr" + tipo + "(around:" + raioSemMarcacao + "," + centro + ");"
-                + ");out center tags 400;";
+    static String overpassQuery(GeoPoint centro) {
+        String tipo = "[\"amenity\"~\"^(restaurant|cafe|fast_food)$\"]";
+        String grande = bbox(centro, MEIA_LARGURA_COM_MARCACAO_KM);
+        StringBuilder q = new StringBuilder("[out:json][timeout:60];(");
+        for (String marcacao : MARCACOES) {
+            q.append("nwr[\"").append(marcacao).append("\"]").append(tipo).append('(').append(grande).append(");");
+        }
+        q.append("nwr").append(tipo).append("[\"name\"](").append(bbox(centro, MEIA_LARGURA_SEM_MARCACAO_KM)).append(");");
+        return q.append(");out center tags qt;").toString();
+    }
+
+    /** "sul,oeste,norte,leste" de um quadrado com meia largura em km ao redor do centro. */
+    static String bbox(GeoPoint c, double meiaLarguraKm) {
+        double dLat = meiaLarguraKm / 111.32;
+        double dLon = meiaLarguraKm / (111.32 * Math.cos(Math.toRadians(c.latitude())));
+        return String.format(Locale.ROOT, "%.5f,%.5f,%.5f,%.5f",
+                Math.max(-90, c.latitude() - dLat), Math.max(-180, c.longitude() - dLon),
+                Math.min(90, c.latitude() + dLat), Math.min(180, c.longitude() + dLon));
     }
 
     static List<Place> parsePlaces(String json) {
         JsonNode root = read(json);
+        String aviso = root.path("remark").asText("");
+        if (aviso.contains("runtime error")) {
+            // O servidor estourou o tempo e devolveu lista vazia: tratar como falha para não guardar no cache.
+            throw new OsmIndisponivelException("Overpass interrompeu a consulta: " + aviso, null);
+        }
         Map<String, Place> porId = new LinkedHashMap<>();
         for (JsonNode el : root.path("elements")) {
             JsonNode tagsNode = el.path("tags");

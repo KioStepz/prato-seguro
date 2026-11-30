@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&display=swap">
   <style>
     :root {
-      --ink:#17251F; --page:#EBEFEC; --card:#F8FAF8; --chip:#EEF2EF; --tint:#E1E8E3; --soft:#4A574F; --line:#CBD5CF;
+      --ink:#17251F; --page:#CFDBD3; --card:#E6EDE8; --chip:#DCE5DF; --tint:#C9D6CD; --soft:#3F4C44; --line:#B3C2B8;
       --accent:#B4532A; --accent-dark:#933F1D; --accent-light:#F0A274;
       --ok:#2F6E4F; --warn:#8A5A00; --bad:#A3231B; --unk:#4F4F70; --focus:#0B57D0;
     }
@@ -23,6 +23,11 @@
     .eyebrow { font-family:'Space Grotesk', Verdana, sans-serif; font-size:13px; font-weight:600; letter-spacing:2px;
                text-transform:uppercase; color:var(--accent-light); margin:0 0 8px; }
     header h1 { margin:0; font-size:42px; line-height:1.05; letter-spacing:-1px; }
+    .topo { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+    .usuario { display:flex; align-items:center; gap:10px; font-size:14px; color:#C9D6CE; }
+    .usuario img { width:34px; height:34px; border-radius:50%; }
+    .usuario a { color:var(--accent-light); font-weight:600; text-decoration:none; border:1px solid #3B4D43; border-radius:8px; padding:5px 10px; }
+    .usuario a:hover { border-color:var(--accent-light); }
     header p.lead { margin:10px 0 0; max-width:620px; color:#C9D6CE; font-size:17px; }
 
     .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; margin-top:-24px; }
@@ -83,7 +88,10 @@
 <body>
 <header>
   <div class="wrap">
-    <p class="eyebrow">Na dúvida, nunca “Seguro”</p>
+    <div class="topo">
+      <p class="eyebrow">Na dúvida, nunca “Seguro”</p>
+      <div class="usuario" id="usuario" hidden></div>
+    </div>
     <h1 class="brand">Prato Seguro</h1>
     <p class="lead">Restaurantes reais perto de você, avaliados para quem é celíaco, intolerante à lactose ou alérgico.</p>
   </div>
@@ -114,8 +122,8 @@
       <label class="inline">Distância máxima
         <select id="raio">
           <option value="1">1 km</option>
-          <option value="3" selected>3 km</option>
-          <option value="5">5 km</option>
+          <option value="5" selected>5 km</option>
+          <option value="10">10 km</option>
         </select>
       </label>
       <label class="inline"><input type="checkbox" id="mostrarSemInfo"> Mostrar também restaurantes sem informação</label>
@@ -159,11 +167,23 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const km = d => d < 1 ? Math.round(d * 1000) + " m" : d.toFixed(1).replace(".", ",") + " km";
 
+  async function api(url) {
+    const resp = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (resp.status === 401) { location.href = "/login.html"; throw new Error("sessão expirada"); }
+    return resp;
+  }
+
+  api("/api/eu").then(r => r.json()).then(u => {
+    const box = $("usuario");
+    box.innerHTML = `${u.foto ? `<img src="${esc(u.foto)}" alt="" referrerpolicy="no-referrer">` : ""}<span>${esc(u.nome || u.email)}</span><a href="/logout">Sair</a>`;
+    box.hidden = false;
+  }).catch(() => {});
+
   let origem = null;
   let ultimos = [];
   const $ = id => document.getElementById(id);
 
-  fetch("/api/restricoes").then(r => r.json()).then(lista => {
+  api("/api/restricoes").then(r => r.json()).then(lista => {
     $("restricoes").innerHTML = lista.map(r =>
       `<label class="chip"><input type="checkbox" name="restricoes" value="${r}"><span>${NOMES[r] || r}</span></label>`).join("");
   });
@@ -172,6 +192,7 @@
     origem = { lat, lon, nome };
     $("origemTexto").innerHTML = `${PIN} Perto de: <strong>${esc(nome)}</strong>`;
     $("sugestoes").hidden = true;
+    api(`/api/preparar?lat=${lat}&lon=${lon}`).catch(() => {});
     if (document.querySelector("input[name=restricoes]:checked")) buscar();
   }
 
@@ -189,7 +210,7 @@
     const lista = $("sugestoes");
     if (q.length < 3) { lista.hidden = false; lista.innerHTML = '<li><button type="button" disabled>Digite ao menos 3 letras.</button></li>'; return; }
     lista.hidden = false; lista.innerHTML = '<li><button type="button" disabled>Procurando…</button></li>';
-    const resp = await fetch("/api/local?q=" + encodeURIComponent(q));
+    const resp = await api("/api/local?q=" + encodeURIComponent(q));
     const dados = await resp.json();
     if (!resp.ok) { lista.innerHTML = `<li><button type="button" disabled>${esc(dados.erro)}</button></li>`; return; }
     if (!dados.length) { lista.innerHTML = '<li><button type="button" disabled>Nenhum lugar encontrado. Tente outro endereço.</button></li>'; return; }
@@ -243,8 +264,8 @@
     if (![...params.keys()].length) { out.innerHTML = '<p class="status">Marque ao menos uma restrição.</p>'; return; }
     params.set("lat", origem.lat); params.set("lon", origem.lon); params.set("raioKm", $("raio").value);
     $("resumo").textContent = "Resultados";
-    out.innerHTML = '<p class="status">Consultando restaurantes no OpenStreetMap…</p>';
-    const resp = await fetch("/api/restaurantes?" + params);
+    out.innerHTML = '<p class="status">Consultando restaurantes no OpenStreetMap… A primeira busca de uma região pode levar uns 15 segundos; as seguintes por perto são instantâneas.</p>';
+    const resp = await api("/api/restaurantes?" + params);
     const dados = await resp.json();
     if (!resp.ok) { out.innerHTML = `<p class="status">${esc(dados.erro)}</p>`; return; }
     ultimos = dados;

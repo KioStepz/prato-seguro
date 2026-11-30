@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — Prato Seguro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&display=swap">
+  <style>
+    :root { --ink:#17251F; --page:#CFDBD3; --card:#E6EDE8; --soft:#3F4C44; --line:#B3C2B8;
+            --accent:#B4532A; --accent-dark:#933F1D; --accent-light:#F0A274; --focus:#0B57D0; --bad:#A3231B; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:flex; flex-direction:column; font:16px/1.5 'Inter', Arial, sans-serif; color:var(--ink); background:var(--page); }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    header { background:var(--ink); height:180px; }
+    main { flex:1; display:flex; justify-content:center; padding:0 20px; }
+    .card { width:100%; max-width:440px; margin-top:-110px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:36px 32px; height:max-content; }
+    .eyebrow { font-family:'Space Grotesk', Verdana, sans-serif; font-size:13px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin:0 0 6px; }
+    h1 { font-family:'Space Grotesk', Verdana, sans-serif; font-size:38px; line-height:1.05; letter-spacing:-1px; margin:0; }
+    p.lead { color:var(--soft); margin:12px 0 26px; }
+    a.entrar { display:flex; justify-content:center; align-items:center; gap:10px; width:100%; padding:14px 18px; border-radius:12px;
+               background:var(--accent); color:#FBF9F4; text-decoration:none; font:600 17px 'Space Grotesk', Verdana, sans-serif; }
+    a.entrar:hover { background:var(--accent-dark); }
+    .aviso { margin:0 0 18px; padding:10px 14px; border-radius:10px; font-size:15px; background:#D5E0D8; }
+    .aviso.erro { background:#F6E1DF; color:var(--bad); }
+    ul { color:var(--soft); font-size:14px; padding-left:18px; margin:24px 0 0; }
+    footer { color:var(--soft); font-size:13px; text-align:center; padding:24px; }
+  </style>
+</head>
+<body>
+<header></header>
+<main>
+  <section class="card" aria-labelledby="titulo">
+    <p class="eyebrow">Na dúvida, nunca “Seguro”</p>
+    <h1 id="titulo">Prato Seguro</h1>
+    <p class="lead">Restaurantes reais perto de você, avaliados para a sua restrição alimentar.</p>
+    <p class="aviso" id="saiu" hidden>Você saiu da sua conta.</p>
+    <p class="aviso erro" id="erro" hidden>Não foi possível entrar com o Google. Tente de novo.</p>
+    <a class="entrar" href="/oauth2/authorization/google">Entrar com a conta Google</a>
+    <ul>
+      <li>Usamos só seu nome, e-mail e foto do Google para identificar sua conta.</li>
+      <li>Sua localização é usada apenas para buscar restaurantes próximos.</li>
+    </ul>
+  </section>
+</main>
+<footer>Dados de restaurantes © colaboradores do OpenStreetMap (ODbL)</footer>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.has("saiu")) document.getElementById("saiu").hidden = false;
+  if (q.has("erro")) document.getElementById("erro").hidden = false;
+</script>
+</body>
+</html>
