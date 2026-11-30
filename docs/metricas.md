@@ -2,7 +2,7 @@
 
 | Métrica | Tipo | Meta | Valor atual | Fonte | Decisão que apoia |
 |---|---|---|---|---|---|
-| Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 92,8% PIT na v1.0.0 (64/69); 97,9% mutador local após a 2ª revisão (93/95) | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
+| Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 93,9% PIT após a 2ª revisão (139/148; força 95,9%); 92,8% na v1.0.0; 97,9% no mutador local | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
 | Cobertura de ramos do `domain` | Produto | ≥ 85% | 94,4% (51/54) | job build | Bloquear merge |
 | Falsos SEGURO conhecidos | Produto (segurança/confiabilidade) | 0 | 0 | propriedades P2–P5 | Release só com zero |
 | Restaurantes sem informação / total da busca | Produto (completude dos dados) | ≤ 70% | medir por bairro (dados da comunidade OSM) | API | Incentivar marcações diet:* no OpenStreetMap e cadastro direto pelos restaurantes |

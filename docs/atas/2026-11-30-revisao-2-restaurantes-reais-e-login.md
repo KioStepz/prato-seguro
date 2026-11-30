@@ -52,7 +52,7 @@ Autor: "os dois testes são necessários; às vezes simulações limpam tudo, ma
 
 - Testes do domínio: 70 verdes (2 novos; 3 ajustados). Escritos antes da correção e vistos falhando (5 falhas), depois a correção.
 - Mutador local: 97,9% (93/95); os 2 sobreviventes são os mesmos já conhecidos.
-- `mvnw.cmd verify -Pmutacao` completo: a executar pelo autor antes do push.
+- `mvnw.cmd verify -Pmutacao` completo no PC do autor: BUILD SUCCESS; PIT 93,9% (139 de 148 mutantes mortos, força dos testes 95,9%, 98% de cobertura de linhas nas classes mutadas).
 
 ## Decisão
 
