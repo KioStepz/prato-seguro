@@ -33,7 +33,7 @@
 | 4 | A mensagem padrão de ATENÇÃO ("Tem opções sem…") não descreve o restaurante vegetariano | Baixa (usabilidade) | Mensagem própria | Corrigido — "Restaurante vegetariano: não serve peixe, mas ingredientes prontos podem conter derivados" |
 | 5 | Falha do OpenStreetMap (tempo esgotado) aparecia como "nenhum restaurante" e ficava no cache | **Alta** | Corrigir | Corrigido antes da revisão — falha vira erro 503 com mensagem clara e não é guardada (teste de regressão em `OsmJsonTest`) |
 | 6 | Tela principal sem login não redirecionava; "Sair" não funcionava | Média | Corrigir | Corrigido antes da revisão — encontrado por `SegurancaTest` |
-| 7 | CI avisa que `setup-java@v4` e as actions em Node.js 20 estão obsoletas | Baixa (manutenção) | A confirmar pelo autor | Pendente |
+| 7 | CI avisa que `setup-java@v4` e as actions em Node.js 20 estão obsoletas | Baixa (manutenção) | Atualizar para as versões novas (decidido às 04:01) | Corrigido — `checkout@v6`, `setup-java@v5`, `upload-artifact@v6` (Node.js 24) nos dois workflows; confirmar no próximo CI que os avisos sumiram |
 
 ### Impacto do achado 5, nas palavras do autor
 
@@ -56,4 +56,4 @@ Autor: "os dois testes são necessários; às vezes simulações limpam tudo, ma
 
 ## Decisão
 
-(x) Aprovado com ajustes — achados 1, 3 e 4 corrigidos na mesma sessão; 2 aceito; 5 e 6 já corrigidos; 7 pendente de decisão.
+(x) Aprovado com ajustes — achados 1, 3 e 4 corrigidos na mesma sessão; 2 aceito; 5 e 6 já corrigidos; 7 corrigido após a revisão, por decisão do autor.
