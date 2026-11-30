@@ -48,4 +48,26 @@ class RestaurantFinderTest {
         List<RestaurantMatch> r = finder.find(List.of(um, dois), UserProfile.withDefaults(Restriction.CELIACO));
         assertEquals("Dois", r.get(0).restaurant().name());
     }
+
+    @Test
+    @DisplayName("Empate em pratos seguros é desempatado pelo nome")
+    void desempatePorNome() {
+        Restaurant zeta = new Restaurant("1", "Zeta", "Centro", "São Paulo", List.of(seguro("A")));
+        Restaurant alfa = new Restaurant("2", "Alfa", "Centro", "São Paulo", List.of(seguro("A")));
+        List<RestaurantMatch> r = finder.find(List.of(zeta, alfa), UserProfile.withDefaults(Restriction.CELIACO));
+        assertEquals(List.of("Alfa", "Zeta"), r.stream().map(m -> m.restaurant().name()).toList());
+    }
+
+    @Test
+    @DisplayName("Contagens de pratos seguros e em atenção são exibidas corretamente")
+    void contagens() {
+        Dish antigo = new Dish("Antigo", EnumSet.noneOf(Allergen.class), EnumSet.noneOf(Allergen.class), true,
+                HOJE.minusDays(300));
+        Restaurant r1 = new Restaurant("1", "Misto", "Centro", "São Paulo",
+                List.of(seguro("A"), seguro("B"), antigo, comGluten("C")));
+        RestaurantMatch m = finder.find(List.of(r1), UserProfile.withDefaults(Restriction.CELIACO)).get(0);
+        assertEquals(2L, m.safeCount());
+        assertEquals(1L, m.cautionCount());
+        assertEquals(4, m.dishes().size());
+    }
 }

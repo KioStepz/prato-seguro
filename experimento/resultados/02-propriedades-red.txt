@@ -1,0 +1,3 @@
+FAIL SafetyEvaluatorPropertiesTest.tracoDeRestricaoSeveraEhInseguro -> java.lang.AssertionError: caso 96: prato=Dish[name=p, contains=[LACTOSE], mayContain=[GLUTEN, CRUSTACEOS, OVO, SOJA], allergenInfoDeclared=true, lastVerified=2026-03-10] perfil={CELIACO=LEVE, ALERGIA_FRUTOS_DO_MAR=SEVERA, ALERGIA_SOJA=SEVERA}: expected INSEGURO but was ATENCAO
+FAIL SafetyEvaluatorPropertiesTest.maisRestricoesNuncaMelhoramVeredito -> java.lang.AssertionError: caso 108: prato=Dish[name=p, contains=[MOLUSCOS], mayContain=[PEIXES, AMENDOIM, CASTANHAS], allergenInfoDeclared=true, lastVerified=2026-08-08] perfil={CELIACO=LEVE, ALERGIA_CASTANHAS=SEVERA, ALERGIA_OVO=LEVE} ampliado={CELIACO=LEVE, ALERGIA_AMENDOIM=LEVE, ALERGIA_CASTANHAS=SEVERA, ALERGIA_OVO=LEVE}
+RESULT pass=11 fail=2

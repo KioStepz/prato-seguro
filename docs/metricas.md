@@ -1,0 +1,20 @@
+# Métricas e indicadores
+
+| Métrica | Tipo | Meta | Valor atual | Fonte | Decisão que apoia |
+|---|---|---|---|---|---|
+| Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 95,7% local (PIT: ver CI) | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
+| Cobertura de ramos do `domain` | Produto | ≥ 85% | ver JaCoCo `v1.0.0` | job build | Bloquear merge |
+| Falsos SEGURO conhecidos | Produto (segurança/confiabilidade) | 0 | 0 | propriedades P2–P5 | Release só com zero |
+| Pratos DESCONHECIDO / total | Produto (completude dos dados) | ≤ 20% | 1/16 nos dados fictícios | API | Priorizar contato com restaurantes |
+| Buscas sem resultado | Produto (uso) | ≤ 15% | `/actuator/metrics/pratoseguro.buscas` | Micrometer | Priorizar cadastro de restaurantes por restrição |
+| Lead time (commit → main) | Processo (DORA) | ≤ 2 dias | ver PRs | GitHub | Quebrar histórias grandes |
+| Frequência de deploy (releases) | Processo (DORA) | ≥ 1/semana | tags `v*` | GitHub Releases | Ajustar tamanho do lote |
+| Taxa de falha de mudança | Processo (DORA) | ≤ 15% | commits `fix` / merges | Git | Reforçar revisão |
+| Tempo do pipeline | Processo | ≤ 10 min | ver Actions | GitHub Actions | PIT incremental se passar |
+
+Cobertura (preencher após rodar `mvn verify` em cada tag):
+
+| Tag | Linhas `domain` | Ramos `domain` | Mutação local |
+|---|---|---|---|
+| v0.1.0 | __% | __% | 70,0% |
+| v1.0.0 | __% | __% | 95,7% |

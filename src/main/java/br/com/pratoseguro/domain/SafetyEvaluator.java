@@ -3,6 +3,7 @@ package br.com.pratoseguro.domain;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -36,22 +37,32 @@ public class SafetyEvaluator {
     }
 
     private Optional<SafetyAssessment> checkIngredients(Dish dish, Set<Allergen> alergenosDoPerfil) {
+        List<String> motivos = new ArrayList<>();
         for (Allergen a : dish.contains()) {
             if (alergenosDoPerfil.contains(a)) {
-                return Optional.of(assessment(Verdict.INSEGURO, "Contém " + a));
+                motivos.add("Contém " + a);
             }
         }
-        return Optional.empty();
+        return motivos.isEmpty() ? Optional.empty() : Optional.of(new SafetyAssessment(Verdict.INSEGURO, motivos));
     }
 
+    /**
+     * Avalia TODOS os traços do perfil e fica com o pior veredito: um traço de restrição leve
+     * não pode mascarar um traço de restrição severa no mesmo prato.
+     */
     private Optional<SafetyAssessment> checkTraces(Dish dish, UserProfile profile, Set<Allergen> alergenosDoPerfil) {
+        Verdict pior = null;
+        List<String> motivos = new ArrayList<>();
         for (Allergen a : dish.mayContain()) {
             if (alergenosDoPerfil.contains(a)) {
                 Verdict v = profile.severityFor(a).orElseThrow() == Severity.SEVERA ? Verdict.INSEGURO : Verdict.ATENCAO;
-                return Optional.of(assessment(v, "Pode conter traços de " + a));
+                motivos.add("Pode conter traços de " + a);
+                if (pior == null || v.compareTo(pior) > 0) {
+                    pior = v;
+                }
             }
         }
-        return Optional.empty();
+        return pior == null ? Optional.empty() : Optional.of(new SafetyAssessment(pior, motivos));
     }
 
     private SafetyAssessment checkFreshness(Dish dish) {
