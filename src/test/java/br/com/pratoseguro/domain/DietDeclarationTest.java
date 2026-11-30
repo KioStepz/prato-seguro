@@ -51,11 +51,12 @@ class DietDeclarationTest {
     }
 
     @Test
-    @DisplayName("Vegetariano cobre peixe e frutos do mar, mas não lactose nem ovo")
+    @DisplayName("Restaurante 100% vegetariano: peixe e frutos do mar só por dedução (achado 3 da 2ª revisão); nada sobre lactose e ovo")
     void vegetariano() {
         DietDeclaration d = DietDeclaration.fromOsmTags(Map.of("diet:vegetarian", "only"));
-        assertEquals(DietSupport.ONLY, d.supportFor(Allergen.PEIXES));
-        assertEquals(DietSupport.ONLY, d.supportFor(Allergen.CRUSTACEOS));
+        assertEquals(DietSupport.VEGETARIAN_ONLY, d.supportFor(Allergen.PEIXES));
+        assertEquals(DietSupport.VEGETARIAN_ONLY, d.supportFor(Allergen.CRUSTACEOS));
+        assertEquals(DietSupport.VEGETARIAN_ONLY, d.supportFor(Allergen.MOLUSCOS));
         assertEquals(DietSupport.UNKNOWN, d.supportFor(Allergen.LACTOSE));
         assertEquals(DietSupport.UNKNOWN, d.supportFor(Allergen.OVO));
     }
@@ -72,6 +73,9 @@ class DietDeclarationTest {
     void combinacoesDerivadas() {
         DietDeclaration d = DietDeclaration.fromOsmTags(Map.of("diet:vegan", "only", "diet:vegetarian", "yes"));
         assertEquals(DietSupport.ONLY, d.supportFor(Allergen.PEIXES));
+        DietDeclaration vegetarianoComOpcoesVeganas = DietDeclaration.fromOsmTags(Map.of("diet:vegan", "yes", "diet:vegetarian", "only"));
+        assertEquals(DietSupport.VEGETARIAN_ONLY, vegetarianoComOpcoesVeganas.supportFor(Allergen.PEIXES));
+        assertEquals(DietSupport.YES, vegetarianoComOpcoesVeganas.supportFor(Allergen.LACTOSE));
         DietDeclaration semVegano = DietDeclaration.fromOsmTags(Map.of("diet:vegan", "no"));
         assertEquals(DietSupport.UNKNOWN, semVegano.supportFor(Allergen.LACTOSE));
     }

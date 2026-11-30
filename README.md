@@ -61,7 +61,7 @@ Os dados de restaurantes vêm do [OpenStreetMap](https://www.openstreetmap.org/c
 | `no` (declara não ter opções) | **INSEGURO** |
 | sem marcação | **DESCONHECIDO** (nunca Seguro) |
 
-Com várias restrições, vence o pior: INSEGURO > DESCONHECIDO > ATENÇÃO > SEGURO. `diet:vegan` e `diet:vegetarian` também informam lactose, ovo, peixe e frutos do mar.
+Com várias restrições, vence o pior: INSEGURO > DESCONHECIDO > ATENÇÃO > SEGURO. `diet:vegan` também informa lactose, ovo, peixe e frutos do mar; restaurante 100% vegetariano vale no máximo ATENÇÃO para peixe e frutos do mar (dedução, ingredientes prontos podem ter derivados). Nada é deduzido sobre glúten. Todo SEGURO de restaurante vem com o aviso de que a informação do OpenStreetMap não tem data: confirme no local.
 
 ### Pratos (modelo por prato, usado quando o restaurante declara o cardápio)
 

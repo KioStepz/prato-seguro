@@ -6,6 +6,12 @@ public enum DietSupport {
     ONLY,
     /** Tem opções livres do alérgeno ("yes" ou "limited"); contaminação cruzada não informada. */
     YES,
+    /**
+     * Restaurante 100% vegetariano: não serve peixe nem frutos do mar, mas isso é dedução (não uma
+     * declaração sobre o alérgeno) e ingredientes prontos podem conter derivados. Nunca vem
+     * diretamente de uma marcação; só de diet:vegetarian=only.
+     */
+    VEGETARIAN_ONLY,
     /** Declara que não tem opções livres do alérgeno ("no"). */
     NO,
     /** Sem informação. */

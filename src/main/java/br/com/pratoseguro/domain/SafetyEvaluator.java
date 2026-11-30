@@ -36,9 +36,17 @@ public class SafetyEvaluator {
                 .orElseGet(() -> checkFreshness(dish));
     }
 
+    /** Achado 1 da 2ª revisão: as marcações do OpenStreetMap não têm data de verificação. */
+    public static final String AVISO_SEM_DATA =
+            "Informação do OpenStreetMap sem data de verificação: confirme no local antes de pedir";
+
     /**
      * Avalia um restaurante real pela declaração do restaurante como um todo (sem cardápio por prato).
-     * Mesmo princípio: na dúvida, nunca SEGURO.
+     * Mesmo princípio: na dúvida, nunca SEGURO. Todo SEGURO leva {@link #AVISO_SEM_DATA}.
+     *
+     * <p>Decisão de projeto (achado 2 da 2ª revisão): aqui a gravidade da restrição NÃO muda o
+     * veredito, diferente dos pratos. "Tem opções" é sempre ATENÇÃO, porque ATENÇÃO já significa
+     * "existe opção, mas sem garantia contra contaminação cruzada", e o motivo diz isso ao usuário.
      */
     public SafetyAssessment evaluatePlace(DietDeclaration diet, UserProfile profile) {
         List<String> motivos = new ArrayList<>();
@@ -47,6 +55,10 @@ public class SafetyEvaluator {
             String nome = a.nomeExibicao();
             switch (diet.supportFor(a)) {
                 case ONLY -> motivos.add("Declara cardápio 100% sem " + nome);
+                case VEGETARIAN_ONLY -> {
+                    motivos.add("Restaurante vegetariano: não serve " + nome + ", mas ingredientes prontos podem conter derivados");
+                    pior = Math.max(pior, 1);
+                }
                 case YES -> {
                     motivos.add("Tem opções sem " + nome + "; risco de contaminação cruzada não informado");
                     pior = Math.max(pior, 1);
@@ -60,6 +72,9 @@ public class SafetyEvaluator {
                     pior = Math.max(pior, 2);
                 }
             }
+        }
+        if (pior == 0) {
+            motivos.add(AVISO_SEM_DATA);
         }
         Verdict[] porGravidade = {Verdict.SEGURO, Verdict.ATENCAO, Verdict.DESCONHECIDO, Verdict.INSEGURO};
         return new SafetyAssessment(porGravidade[pior], motivos);

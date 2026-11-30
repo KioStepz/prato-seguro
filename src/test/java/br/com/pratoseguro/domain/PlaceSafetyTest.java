@@ -34,11 +34,28 @@ class PlaceSafetyTest {
     }
 
     @Test
-    @DisplayName("100% sem glúten é SEGURO para celíaco, com o motivo")
+    @DisplayName("100% sem glúten é SEGURO para celíaco, com o motivo e o aviso de informação sem data (achado 1 da 2ª revisão)")
     void totalmenteSemGluten() {
         SafetyAssessment a = evaluator.evaluatePlace(dieta(Allergen.GLUTEN, DietSupport.ONLY), UserProfile.withDefaults(Restriction.CELIACO));
         assertEquals(Verdict.SEGURO, a.verdict());
-        assertEquals(List.of("Declara cardápio 100% sem glúten"), a.reasons());
+        assertEquals(List.of("Declara cardápio 100% sem glúten", SafetyEvaluator.AVISO_SEM_DATA), a.reasons());
+    }
+
+    @Test
+    @DisplayName("O aviso de informação sem data só aparece quando o veredito é SEGURO")
+    void avisoSemDataSoNoSeguro() {
+        UserProfile celiaco = UserProfile.withDefaults(Restriction.CELIACO);
+        for (DietSupport s : List.of(DietSupport.YES, DietSupport.NO, DietSupport.UNKNOWN)) {
+            assertEquals(false, evaluator.evaluatePlace(dieta(Allergen.GLUTEN, s), celiaco).reasons().contains(SafetyEvaluator.AVISO_SEM_DATA));
+        }
+    }
+
+    @Test
+    @DisplayName("Restaurante 100% vegetariano: ATENCAO para peixe, com mensagem própria (achados 3 e 4 da 2ª revisão)")
+    void vegetarianoParaPeixe() {
+        SafetyAssessment a = evaluator.evaluatePlace(dieta(Allergen.PEIXES, DietSupport.VEGETARIAN_ONLY), UserProfile.withDefaults(Restriction.ALERGIA_PEIXE));
+        assertEquals(Verdict.ATENCAO, a.verdict());
+        assertEquals(List.of("Restaurante vegetariano: não serve peixe, mas ingredientes prontos podem conter derivados"), a.reasons());
     }
 
     @Test
@@ -87,7 +104,7 @@ class PlaceSafetyTest {
         SafetyAssessment a = evaluator.evaluatePlace(dieta(Allergen.CRUSTACEOS, DietSupport.ONLY, Allergen.MOLUSCOS, DietSupport.ONLY),
                 UserProfile.withDefaults(Restriction.ALERGIA_FRUTOS_DO_MAR));
         assertEquals(Verdict.SEGURO, a.verdict());
-        assertEquals(2, a.reasons().size());
+        assertEquals(3, a.reasons().size());
     }
 
     @Test
