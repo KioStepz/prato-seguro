@@ -13,11 +13,14 @@
 | Tempo da consulta ao OpenStreetMap | Produto (eficiência) | 1ª busca da região ≤ 15 s; seguintes ≤ 1 s | 13 s na 1ª (medido, `docs/desempenho-osm.md`); cache nas seguintes | Micrometer | Ajustar cache, raio e servidor espelho |
 | Tempo do pipeline | Processo | ≤ 10 min | 1 min 33 s (CI #5, 30/11) | GitHub Actions | PIT incremental se passar |
 
-Cobertura (preencher após rodar `mvn verify` em cada tag):
+Cobertura e mutação por versão:
 
-| Tag | Linhas `domain` | Ramos `domain` | Mutação local | Mutação PIT |
+| Versão | Linhas `domain` | Ramos `domain` | Mutação local | Mutação PIT |
 |---|---|---|---|---|
-| v0.1.0 | __% | __% | 70,0% | __% |
-| v1.0.0 | 99,1% (113/114) | 94,4% (51/54) | 95,7% | 92,8% (64/69) |
+| v0.1.0 (linha de base) | 98,2% (107/109) | 82,6% (38/46) | 70,0% | 74,6% (44/59) |
+| v1.0.0 (após o experimento) | 99,1% (113/114) | 94,4% (51/54) | 95,7% | 92,8% (64/69) |
+| main após a 2ª revisão | — | — | 97,9% | 93,9% (139/148) |
 
-Medido em 29/11/2026 com `mvnw.cmd verify` e `pitest:mutationCoverage` (Windows, JDK 21). Para preencher a v0.1.0: `git checkout v0.1.0`, rodar os mesmos comandos e voltar com `git checkout main`.
+A v1.0.0 foi medida em 29/11/2026 e a v0.1.0 em 30/11/2026, com `mvnw.cmd verify` e `pitest:mutationCoverage` (Windows, JDK 21). A v0.1.0 foi medida numa cópia separada (`git worktree`), com os gates desligados, porque é anterior à correção do SpotBugs.
+
+**Leitura:** na linha de base, os testes já executavam 98% das linhas do `domain`, mas só matavam 75% dos mutantes. A cobertura de linhas quase não mudou (98,2% → 99,1%), e a mutação subiu 18 pontos (74,6% → 92,8%). É a evidência central da carta de inovação: cobertura diz o que rodou, mutação diz o que foi verificado. O PIT da v0.1.0 (74,6%) confirma a linha de base do mutador local (70,0%); a diferença vem dos operadores, que não são idênticos.
