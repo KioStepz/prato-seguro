@@ -17,6 +17,11 @@ public class SafetyEvaluator {
             return new SafetyAssessment(Verdict.DESCONHECIDO,
                     List.of("O restaurante não informou os alérgenos deste prato"));
         }
+        for (Allergen a : dish.contains()) {
+            if (profile.allergens().contains(a)) {
+                return new SafetyAssessment(Verdict.INSEGURO, List.of("Contém " + a));
+            }
+        }
         return new SafetyAssessment(Verdict.SEGURO, List.of());
     }
 }
