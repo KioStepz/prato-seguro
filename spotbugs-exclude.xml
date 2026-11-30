@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Records do domínio copiam as coleções no construtor compacto (List.copyOf / EnumSet.copyOf);
+         o alerta de exposição de representação interna é falso positivo nesse caso. -->
+    <Match>
+        <Package name="br.com.pratoseguro.domain"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Beans injetados pelo Spring são compartilhados por design. -->
+    <Match>
+        <Or>
+            <Package name="br.com.pratoseguro.api"/>
+            <Package name="br.com.pratoseguro.config"/>
+            <Package name="br.com.pratoseguro.repository"/>
+        </Or>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>
