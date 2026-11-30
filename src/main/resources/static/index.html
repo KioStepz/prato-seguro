@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prato Seguro — restaurantes para a sua restrição alimentar</title>
+  <style>
+    :root { --ink:#1c2321; --muted:#4f5b57; --bg:#f7f5ef; --card:#fff; --line:#d9d4c7;
+            --ok:#1d6b3a; --warn:#8a5a00; --bad:#a3231b; --unk:#4a4a6a; --focus:#0b57d0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+    header, main { max-width:880px; margin:0 auto; padding:24px 20px; }
+    h1 { margin:0 0 4px; font-size:1.9rem; }
+    header p { margin:0; color:var(--muted); }
+    fieldset { border:1px solid var(--line); border-radius:10px; background:var(--card); padding:16px 18px; }
+    legend { font-weight:600; padding:0 6px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:6px 16px; }
+    label { display:flex; gap:8px; align-items:center; min-height:36px; cursor:pointer; }
+    input[type=checkbox] { width:20px; height:20px; }
+    button { margin-top:14px; font:inherit; font-weight:600; padding:10px 20px; border-radius:8px; border:0;
+             background:var(--ink); color:#fff; cursor:pointer; }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
+    .card h3 { margin:0; }
+    .meta { color:var(--muted); margin:2px 0 10px; }
+    ul.pratos { list-style:none; padding:0; margin:0; }
+    ul.pratos li { padding:8px 0; border-top:1px solid var(--line); }
+    .badge { display:inline-block; font-weight:700; font-size:.85rem; padding:2px 8px; border-radius:6px; color:#fff; margin-right:8px; }
+    .SEGURO{background:var(--ok)} .ATENCAO{background:var(--warn)} .INSEGURO{background:var(--bad)} .DESCONHECIDO{background:var(--unk)}
+    .motivo { color:var(--muted); font-size:.92rem; }
+    .aviso { font-size:.9rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Prato Seguro</h1>
+  <p>Restaurantes com pratos seguros para quem é celíaco, intolerante à lactose ou alérgico.</p>
+</header>
+<main>
+  <form id="busca">
+    <fieldset>
+      <legend>Minhas restrições</legend>
+      <div class="grid" id="restricoes"></div>
+      <p class="aviso">Intolerância à lactose tolera traços por padrão. Marque "sem tolerância a traços" se a sua for severa.</p>
+      <label><input type="checkbox" id="lactoseSevera"> Lactose: sem tolerância a traços</label>
+    </fieldset>
+    <button type="submit">Buscar restaurantes</button>
+  </form>
+  <section aria-labelledby="titulo-resultados">
+    <h2 id="titulo-resultados">Resultados</h2>
+    <div id="resultados" aria-live="polite"><p class="aviso">Marque ao menos uma restrição e busque.</p></div>
+  </section>
+</main>
+<script>
+  const NOMES = {
+    CELIACO:"Doença celíaca (glúten)", INTOLERANCIA_LACTOSE:"Intolerância à lactose",
+    ALERGIA_FRUTOS_DO_MAR:"Alergia a frutos do mar", ALERGIA_PEIXE:"Alergia a peixe",
+    ALERGIA_AMENDOIM:"Alergia a amendoim", ALERGIA_CASTANHAS:"Alergia a castanhas",
+    ALERGIA_OVO:"Alergia a ovo", ALERGIA_SOJA:"Alergia a soja" };
+  const ROTULO = { SEGURO:"Seguro", ATENCAO:"Atenção", INSEGURO:"Inseguro", DESCONHECIDO:"Sem informação" };
+  const box = document.getElementById("restricoes");
+  fetch("/api/restricoes").then(r => r.json()).then(lista => {
+    box.innerHTML = lista.map(r => `<label><input type="checkbox" name="restricoes" value="${r}"> ${NOMES[r] || r}</label>`).join("");
+  });
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  document.getElementById("busca").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const params = new URLSearchParams();
+    document.querySelectorAll("input[name=restricoes]:checked").forEach(c => params.append("restricoes", c.value));
+    if (document.getElementById("lactoseSevera").checked) params.append("severas", "INTOLERANCIA_LACTOSE");
+    const out = document.getElementById("resultados");
+    if (![...params.keys()].length) { out.innerHTML = '<p class="aviso">Marque ao menos uma restrição.</p>'; return; }
+    const resp = await fetch("/api/restaurantes?" + params);
+    const dados = await resp.json();
+    if (!resp.ok) { out.innerHTML = `<p>${esc(dados.erro)}</p>`; return; }
+    if (!dados.length) { out.innerHTML = "<p>Nenhum restaurante com prato seguro para esse perfil.</p>"; return; }
+    out.innerHTML = dados.map(r => `
+      <article class="card">
+        <h3>${esc(r.nome)}</h3>
+        <p class="meta">${esc(r.bairro)}, ${esc(r.cidade)} · ${r.pratosSeguros} prato(s) seguro(s), ${r.pratosAtencao} em atenção</p>
+        <ul class="pratos">${r.pratos.map(p => `
+          <li><span class="badge ${p.veredito}">${ROTULO[p.veredito]}</span>${esc(p.nome)}
+          ${p.motivos.length ? `<div class="motivo">${p.motivos.map(esc).join("; ")}</div>` : ""}</li>`).join("")}
+        </ul>
+      </article>`).join("");
+  });
+</script>
+</body>
+</html>
