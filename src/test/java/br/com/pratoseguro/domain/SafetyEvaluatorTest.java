@@ -38,4 +38,20 @@ class SafetyEvaluatorTest {
         assertEquals(Verdict.DESCONHECIDO,
                 evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.CELIACO)).verdict());
     }
+
+    @Test
+    @DisplayName("Prato que contém glúten é INSEGURO para celíaco")
+    void pratoComGlutenEhInseguroParaCeliaco() {
+        Dish dish = prato(EnumSet.of(Allergen.GLUTEN), nenhum(), true);
+        assertEquals(Verdict.INSEGURO,
+                evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.CELIACO)).verdict());
+    }
+
+    @Test
+    @DisplayName("Prato sem alérgenos do perfil e informação recente é SEGURO")
+    void pratoSemAlergenosDoPerfilEhSeguro() {
+        Dish dish = prato(EnumSet.of(Allergen.OVO), nenhum(), true);
+        assertEquals(Verdict.SEGURO,
+                evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.CELIACO)).verdict());
+    }
 }
