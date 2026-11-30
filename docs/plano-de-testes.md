@@ -20,7 +20,7 @@
 | Unitários de exemplo (TDD + limites) | 28 | `src/test/java/.../domain/*Test.java` |
 | Propriedades (2.000 casos cada) | 5 | `SafetyEvaluatorPropertiesTest` |
 | API (Spring + MockMvc) | 3 | `api/RestaurantControllerTest` |
-| BDD (cenários Gherkin) | 8 (6 cenários + 3 exemplos do esquema; o esquema conta como 3) | `src/test/resources/features` |
+| BDD (cenários Gherkin) | 8 execuções (6 cenários, um deles esquema com 3 exemplos) | `src/test/resources/features` |
 
 ## Caixa preta — partições de equivalência
 
@@ -53,7 +53,7 @@ Critério: **cobertura de decisão (ramos)** ≥ 85% no pacote `domain`, medida 
 5. sem alérgenos + informação antiga/sem data → ATENÇÃO
 6. sem alérgenos + informação atual → SEGURO
 
-Complexidade ciclomática de `evaluate` + métodos auxiliares: 11 (contada pelos `if`/`for`/`||`), todos os caminhos acima exercitados.
+Todos os 6 caminhos são exercitados por testes de exemplo e pelas propriedades.
 
 ## Roteiro de execução
 
