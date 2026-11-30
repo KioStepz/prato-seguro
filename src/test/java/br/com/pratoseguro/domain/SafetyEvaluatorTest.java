@@ -70,4 +70,12 @@ class SafetyEvaluatorTest {
         assertEquals(Verdict.ATENCAO,
                 evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.INTOLERANCIA_LACTOSE)).verdict());
     }
+
+    @Test
+    @DisplayName("Informação verificada há muito tempo rebaixa SEGURO para ATENCAO")
+    void informacaoAntigaGeraAtencao() {
+        Dish dish = new Dish("Prato", nenhum(), nenhum(), true, HOJE.minusDays(365));
+        assertEquals(Verdict.ATENCAO,
+                evaluator.evaluate(dish, UserProfile.withDefaults(Restriction.CELIACO)).verdict());
+    }
 }
