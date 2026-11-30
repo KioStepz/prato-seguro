@@ -1,0 +1,47 @@
+arquivo,linha,operador,mutacao,status
+SafetyEvaluator.java,21,constante,'= 180;' -> '= 181;',SOBREVIVEU
+SafetyEvaluator.java,30,negacao,'(!' -> '(',MORTO
+SafetyEvaluator.java,30,remocao_condicional,if (...) -> if (true),MORTO
+SafetyEvaluator.java,30,remocao_condicional,if (...) -> if (false),MORTO
+SafetyEvaluator.java,31,retorno,'Verdict.DESCONHECIDO' -> 'Verdict.SEGURO',MORTO
+SafetyEvaluator.java,42,remocao_condicional,if (...) -> if (true),MORTO
+SafetyEvaluator.java,42,remocao_condicional,if (...) -> if (false),MORTO
+SafetyEvaluator.java,46,retorno,'Verdict.INSEGURO' -> 'Verdict.ATENCAO',MORTO
+SafetyEvaluator.java,57,remocao_condicional,if (...) -> if (true),SOBREVIVEU
+SafetyEvaluator.java,57,remocao_condicional,if (...) -> if (false),MORTO
+SafetyEvaluator.java,58,negacao,'==' -> '!=',MORTO
+SafetyEvaluator.java,58,retorno,'Verdict.ATENCAO' -> 'Verdict.SEGURO',MORTO
+SafetyEvaluator.java,58,retorno,'Verdict.INSEGURO' -> 'Verdict.ATENCAO',MORTO
+SafetyEvaluator.java,58,retorno,'Severity.SEVERA ?' -> 'Severity.LEVE ?',MORTO
+SafetyEvaluator.java,60,fronteira,'>' -> '>=',SOBREVIVEU
+SafetyEvaluator.java,60,negacao,'==' -> '!=',MORTO
+SafetyEvaluator.java,60,logico,'||' -> '&&',MORTO
+SafetyEvaluator.java,60,remocao_condicional,if (...) -> if (true),SOBREVIVEU
+SafetyEvaluator.java,60,remocao_condicional,if (...) -> if (false),MORTO
+SafetyEvaluator.java,65,negacao,'==' -> '!=',MORTO
+SafetyEvaluator.java,69,remocao_condicional,if (...) -> if (true),MORTO
+SafetyEvaluator.java,69,remocao_condicional,if (...) -> if (false),MORTO
+SafetyEvaluator.java,70,retorno,'Verdict.ATENCAO' -> 'Verdict.SEGURO',MORTO
+SafetyEvaluator.java,73,retorno,'Verdict.SEGURO' -> 'Verdict.ATENCAO',MORTO
+SafetyEvaluator.java,77,negacao,'==' -> '!=',MORTO
+SafetyEvaluator.java,78,fronteira,'>' -> '>=',SOBREVIVEU
+SafetyEvaluator.java,78,logico,'||' -> '&&',MORTO
+UserProfile.java,19,negacao,'==' -> '!=',MORTO
+UserProfile.java,19,logico,'||' -> '&&',SOBREVIVEU
+UserProfile.java,19,remocao_condicional,if (...) -> if (true),MORTO
+UserProfile.java,19,remocao_condicional,if (...) -> if (false),SOBREVIVEU
+UserProfile.java,45,fronteira,'>' -> '>=',SOBREVIVEU
+UserProfile.java,45,negacao,'==' -> '!=',MORTO
+UserProfile.java,45,logico,'||' -> '&&',MORTO
+UserProfile.java,45,logico,'&&' -> '||',SOBREVIVEU
+RestaurantFinder.java,19,fronteira,'>' -> '>=',MORTO
+RestaurantFinder.java,20,remocao_chamada,'.reversed()' -> '',MORTO
+RestaurantFinder.java,21,remocao_chamada,remove thenComparing(nome),SOBREVIVEU
+RestaurantFinder.java,29,negacao,'==' -> '!=',MORTO
+RestaurantFinder.java,29,retorno,'Verdict.SEGURO' -> 'Verdict.ATENCAO',MORTO
+RestaurantFinder.java,30,negacao,'==' -> '!=',SOBREVIVEU
+RestaurantFinder.java,30,retorno,'Verdict.ATENCAO' -> 'Verdict.SEGURO',SOBREVIVEU
+Dish.java,19,negacao,'==' -> '!=',MORTO
+Dish.java,19,logico,'||' -> '&&',SOBREVIVEU
+Dish.java,20,negacao,'==' -> '!=',MORTO
+Dish.java,20,logico,'||' -> '&&',SOBREVIVEU

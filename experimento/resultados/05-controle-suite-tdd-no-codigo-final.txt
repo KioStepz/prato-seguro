@@ -1,0 +1,17 @@
+SOBREVIVEU SafetyEvaluator.java:21 [constante] '= 180;' -> '= 181;'
+SOBREVIVEU SafetyEvaluator.java:57 [remocao_condicional] if (...) -> if (true)
+SOBREVIVEU SafetyEvaluator.java:60 [fronteira] '>' -> '>='
+SOBREVIVEU SafetyEvaluator.java:60 [remocao_condicional] if (...) -> if (true)
+SOBREVIVEU SafetyEvaluator.java:78 [fronteira] '>' -> '>='
+SOBREVIVEU UserProfile.java:19 [logico] '||' -> '&&'
+SOBREVIVEU UserProfile.java:19 [remocao_condicional] if (...) -> if (false)
+SOBREVIVEU UserProfile.java:45 [fronteira] '>' -> '>='
+SOBREVIVEU UserProfile.java:45 [logico] '&&' -> '||'
+SOBREVIVEU RestaurantFinder.java:21 [remocao_chamada] remove thenComparing(nome)
+SOBREVIVEU RestaurantFinder.java:30 [negacao] '==' -> '!='
+SOBREVIVEU RestaurantFinder.java:30 [retorno] 'Verdict.ATENCAO' -> 'Verdict.SEGURO'
+SOBREVIVEU Dish.java:19 [logico] '||' -> '&&'
+SOBREVIVEU Dish.java:20 [logico] '||' -> '&&'
+
+mutantes validos=46 mortos=32 sobreviventes=14 invalidos=0
+mutation score = 69.6%

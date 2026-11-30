@@ -13,7 +13,7 @@
 
     <groupId>br.com.pratoseguro</groupId>
     <artifactId>prato-seguro</artifactId>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <name>Prato Seguro</name>
     <description>Encontre restaurantes seguros para sua restrição alimentar</description>
 

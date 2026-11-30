@@ -1,0 +1,5 @@
+SOBREVIVEU SafetyEvaluator.java:60 [fronteira] '>' -> '>='
+SOBREVIVEU UserProfile.java:45 [fronteira] '>' -> '>='
+
+mutantes validos=46 mortos=44 sobreviventes=2 invalidos=0
+mutation score = 95.7%
