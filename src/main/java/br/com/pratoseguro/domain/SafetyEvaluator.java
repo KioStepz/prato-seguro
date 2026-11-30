@@ -13,6 +13,10 @@ public class SafetyEvaluator {
     }
 
     public SafetyAssessment evaluate(Dish dish, UserProfile profile) {
+        if (!dish.allergenInfoDeclared()) {
+            return new SafetyAssessment(Verdict.DESCONHECIDO,
+                    List.of("O restaurante não informou os alérgenos deste prato"));
+        }
         return new SafetyAssessment(Verdict.SEGURO, List.of());
     }
 }
