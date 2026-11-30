@@ -70,4 +70,58 @@ class RestaurantFinderTest {
         assertEquals(1L, m.cautionCount());
         assertEquals(4, m.dishes().size());
     }
+
+    static Restaurant em(String nome, GeoPoint local, Dish... pratos) {
+        return new Restaurant(nome, nome, "Centro", "São Paulo", "Rua X, 1", local, List.of(pratos));
+    }
+
+    @Test
+    @DisplayName("Busca por proximidade ordena do mais perto ao mais longe e informa a distância")
+    void ordenaPorProximidade() {
+        GeoPoint se = new GeoPoint(-23.5503, -46.6339);
+        Restaurant longe = em("Longe", new GeoPoint(-23.5890, -46.6350), seguro("A"), seguro("B"));
+        Restaurant perto = em("Perto", new GeoPoint(-23.5510, -46.6340), seguro("A"));
+        List<RestaurantMatch> r = finder.findNearest(List.of(longe, perto), UserProfile.withDefaults(Restriction.CELIACO), se);
+        assertEquals(List.of("Perto", "Longe"), r.stream().map(m -> m.restaurant().name()).toList());
+        assertEquals(se.distanceKmTo(new GeoPoint(-23.5510, -46.6340)), r.get(0).distanceKm());
+    }
+
+    @Test
+    @DisplayName("Proximidade não muda a regra de segurança: sem prato seguro, não aparece")
+    void proximidadeMantemFiltroDeSeguranca() {
+        GeoPoint se = new GeoPoint(-23.5503, -46.6339);
+        Restaurant pertoInseguro = em("Padaria", new GeoPoint(-23.5504, -46.6339), comGluten("Pão"));
+        Restaurant longeSeguro = em("Cantina", new GeoPoint(-23.5890, -46.6350), seguro("Nhoque"));
+        List<RestaurantMatch> r = finder.findNearest(List.of(pertoInseguro, longeSeguro), UserProfile.withDefaults(Restriction.CELIACO), se);
+        assertEquals(List.of("Cantina"), r.stream().map(m -> m.restaurant().name()).toList());
+    }
+
+    @Test
+    @DisplayName("Restaurante sem localização vai para o fim, sem distância")
+    void semLocalizacaoNoFim() {
+        GeoPoint se = new GeoPoint(-23.5503, -46.6339);
+        Restaurant semLocal = new Restaurant("1", "Sem Local", "Centro", "São Paulo", List.of(seguro("A"), seguro("B")));
+        Restaurant comLocal = em("Com Local", new GeoPoint(-23.5890, -46.6350), seguro("A"));
+        List<RestaurantMatch> r = finder.findNearest(List.of(semLocal, comLocal), UserProfile.withDefaults(Restriction.CELIACO), se);
+        assertEquals(List.of("Com Local", "Sem Local"), r.stream().map(m -> m.restaurant().name()).toList());
+        assertEquals(null, r.get(1).distanceKm());
+    }
+
+    @Test
+    @DisplayName("Empate de distância: mais pratos seguros primeiro")
+    void empateDeDistancia() {
+        GeoPoint se = new GeoPoint(-23.5503, -46.6339);
+        GeoPoint mesmo = new GeoPoint(-23.5600, -46.6400);
+        Restaurant um = em("Um", mesmo, seguro("A"));
+        Restaurant dois = em("Dois", mesmo, seguro("A"), seguro("B"));
+        List<RestaurantMatch> r = finder.findNearest(List.of(um, dois), UserProfile.withDefaults(Restriction.CELIACO), se);
+        assertEquals(List.of("Dois", "Um"), r.stream().map(m -> m.restaurant().name()).toList());
+    }
+
+    @Test
+    @DisplayName("Busca comum não calcula distância")
+    void buscaComumSemDistancia() {
+        Restaurant r1 = em("A", new GeoPoint(-23.5890, -46.6350), seguro("X"));
+        assertEquals(null, finder.find(List.of(r1), UserProfile.withDefaults(Restriction.CELIACO)).get(0).distanceKm());
+    }
 }

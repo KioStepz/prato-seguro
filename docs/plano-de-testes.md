@@ -3,9 +3,9 @@
 | Campo | Conteúdo |
 |---|---|
 | Identificador | PT-PRATOSEGURO-01 |
-| Itens de teste | `domain` (SafetyEvaluator, RestaurantFinder, UserProfile, Dish), API REST (`/api/restaurantes`, `/api/restricoes`), tela `index.html` |
+| Itens de teste | `domain` (SafetyEvaluator, RestaurantFinder, UserProfile, Dish, GeoPoint, DietDeclaration), leitor do OpenStreetMap (`osm`), API REST (`/api/restaurantes`, `/api/restricoes`), tela `index.html` |
 | Funcionalidades testadas | Veredito do prato (5 regras), busca e ranking, validação do perfil, contrato da API |
-| Fora do escopo | Cadastro de restaurantes (não existe no protótipo), desempenho sob carga, navegadores antigos |
+| Fora do escopo | Chamadas reais ao OpenStreetMap (verificadas manualmente; nos testes, dublê), cadastro de restaurantes, desempenho sob carga, navegadores antigos |
 | Abordagem | Pirâmide: unitários + propriedades (base) → API com MockMvc (meio) → BDD em Gherkin (topo). Mutação como critério de adequação da suíte do domínio |
 | Critério de aprovação | Todos os testes passam; gates do pipeline atingidos (cobertura 90/85, mutação ≥ 85%, 0 bugs SpotBugs médios/altos) |
 | Critério de suspensão | Build quebrado na `main` → ninguém integra até corrigir |
@@ -17,9 +17,10 @@
 
 | Nível | Quantidade | Onde |
 |---|---|---|
-| Unitários de exemplo (TDD + limites) | 30 | `src/test/java/.../domain/*Test.java` |
+| Unitários de exemplo (TDD + limites) | 63 | `src/test/java/.../domain/*Test.java` |
 | Propriedades (2.000 casos cada) | 5 | `SafetyEvaluatorPropertiesTest` |
-| API (Spring + MockMvc) | 3 | `api/RestaurantControllerTest` |
+| API (Spring + MockMvc, OSM substituído por dublê) | 9 | `api/RestaurantControllerTest` |
+| Leitor do OpenStreetMap (JSON de exemplo) | 6 | `osm/OsmJsonTest` |
 | BDD (cenários Gherkin) | 8 execuções (6 cenários, um deles esquema com 3 exemplos) | `src/test/resources/features` |
 
 ## Caixa preta — partições de equivalência

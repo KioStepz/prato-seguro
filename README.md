@@ -1,6 +1,6 @@
 # Prato Seguro
 
-Encontre restaurantes com pratos seguros para a sua restrição alimentar: doença celíaca, intolerância à lactose, alergia a frutos do mar, peixe, amendoim, castanhas, ovo ou soja.
+Encontre **restaurantes reais** perto de você (dados do OpenStreetMap), do mais próximo ao mais distante, com o veredito para a sua restrição alimentar: doença celíaca, intolerância à lactose, alergia a frutos do mar, peixe, amendoim, castanhas, ovo ou soja.
 
 Projeto A3 de **Gestão e Qualidade de Software (2026/2)**, caminho **Solução nova**, Carta de Inovação **Teste além da cobertura**.
 
@@ -30,10 +30,26 @@ Relatórios gerados:
 | Método | Rota | Exemplo |
 |---|---|---|
 | GET | `/api/restricoes` | lista as restrições aceitas |
-| GET | `/api/restaurantes` | `/api/restaurantes?restricoes=CELIACO&restricoes=INTOLERANCIA_LACTOSE&severas=INTOLERANCIA_LACTOSE` |
+| GET | `/api/restaurantes` | `/api/restaurantes?restricoes=CELIACO&lat=-23.5614&lon=-46.6559&raioKm=3` — restaurantes reais do OpenStreetMap, do mais perto ao mais longe, com `veredito`, `motivos`, `distanciaKm`, `mapsUrl` e `osmUrl` |
+| GET | `/api/local` | `/api/local?q=Avenida Paulista` — converte endereço digitado em coordenadas (Nominatim) |
 | GET | `/actuator/health`, `/actuator/metrics/pratoseguro.buscas` | saúde e métrica de buscas com/sem resultado |
 
+Os dados de restaurantes vêm do [OpenStreetMap](https://www.openstreetmap.org/copyright) (© colaboradores, licença ODbL), consultado pela API Overpass; endereços digitados são convertidos pelo Nominatim. Os testes automatizados não acessam a internet: a integração é substituída por um dublê.
+
 ## Regras do módulo crítico (`SafetyEvaluator`)
+
+### Restaurantes reais (declaração do restaurante no OpenStreetMap)
+
+| Marcação para o alérgeno do perfil | Veredito |
+|---|---|
+| `only` (cardápio 100% livre), por exemplo `diet:gluten_free=only` | **SEGURO** para esse alérgeno |
+| `yes` / `limited` (tem opções) | **ATENÇÃO**: contaminação cruzada não informada |
+| `no` (declara não ter opções) | **INSEGURO** |
+| sem marcação | **DESCONHECIDO** (nunca Seguro) |
+
+Com várias restrições, vence o pior: INSEGURO > DESCONHECIDO > ATENÇÃO > SEGURO. `diet:vegan` e `diet:vegetarian` também informam lactose, ovo, peixe e frutos do mar.
+
+### Pratos (modelo por prato, usado quando o restaurante declara o cardápio)
 
 | Situação do prato | Veredito |
 |---|---|
@@ -50,7 +66,7 @@ Relatórios gerados:
 src/main/java/br/com/pratoseguro/
   domain/        regras de negócio em Java puro (módulo crítico, alvo dos gates)
   api/           controller REST e DTOs
-  repository/    dados fictícios em memória
+  osm/           integração com o OpenStreetMap (Overpass e Nominatim)
   config/        ligação do domínio com o Spring
 src/main/resources/static/index.html   tela de busca
 src/test/java/.../domain/              testes unitários (TDD) e baseados em propriedades
@@ -83,4 +99,4 @@ Justificativa: time pequeno, prazo de semanas e um único produto implantável. 
 
 ## Autor
 
-Caio Passos Duarte Vicente · RA 825145068 · Squad nº __
+Caio Passos Duarte Vicente · RA 825145068

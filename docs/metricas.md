@@ -5,7 +5,7 @@
 | Mutation score do `domain` | Produto (adequação funcional) | ≥ 85% | 92,8% PIT (64/69); 95,7% mutador local | `experimento/resultados`, job PIT | Bloquear merge com testes fracos |
 | Cobertura de ramos do `domain` | Produto | ≥ 85% | 94,4% (51/54) | job build | Bloquear merge |
 | Falsos SEGURO conhecidos | Produto (segurança/confiabilidade) | 0 | 0 | propriedades P2–P5 | Release só com zero |
-| Pratos DESCONHECIDO / total | Produto (completude dos dados) | ≤ 20% | 1/16 nos dados fictícios | API | Priorizar contato com restaurantes |
+| Restaurantes sem informação / total da busca | Produto (completude dos dados) | ≤ 70% | medir por bairro (dados da comunidade OSM) | API | Incentivar marcações diet:* no OpenStreetMap e cadastro direto pelos restaurantes |
 | Buscas sem resultado | Produto (uso) | ≤ 15% | `/actuator/metrics/pratoseguro.buscas` | Micrometer | Priorizar cadastro de restaurantes por restrição |
 | Lead time (commit → main) | Processo (DORA) | ≤ 2 dias | ver PRs | GitHub | Quebrar histórias grandes |
 | Frequência de deploy (releases) | Processo (DORA) | ≥ 1/semana | tags `v*` | GitHub Releases | Ajustar tamanho do lote |

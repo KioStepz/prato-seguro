@@ -4,53 +4,144 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prato Seguro — restaurantes para a sua restrição alimentar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600&display=swap">
   <style>
-    :root { --ink:#1c2321; --muted:#4f5b57; --bg:#f7f5ef; --card:#fff; --line:#d9d4c7;
-            --ok:#1d6b3a; --warn:#8a5a00; --bad:#a3231b; --unk:#4a4a6a; --focus:#0b57d0; }
+    :root {
+      --ink:#17251F; --page:#EBEFEC; --card:#F8FAF8; --chip:#EEF2EF; --tint:#E1E8E3; --soft:#4A574F; --line:#CBD5CF;
+      --accent:#B4532A; --accent-dark:#933F1D; --accent-light:#F0A274;
+      --ok:#2F6E4F; --warn:#8A5A00; --bad:#A3231B; --unk:#4F4F70; --focus:#0B57D0;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
-    header, main { max-width:880px; margin:0 auto; padding:24px 20px; }
-    h1 { margin:0 0 4px; font-size:1.9rem; }
-    header p { margin:0; color:var(--muted); }
-    fieldset { border:1px solid var(--line); border-radius:10px; background:var(--card); padding:16px 18px; }
-    legend { font-weight:600; padding:0 6px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:6px 16px; }
-    label { display:flex; gap:8px; align-items:center; min-height:36px; cursor:pointer; }
-    input[type=checkbox] { width:20px; height:20px; }
-    button { margin-top:14px; font:inherit; font-weight:600; padding:10px 20px; border-radius:8px; border:0;
-             background:var(--ink); color:#fff; cursor:pointer; }
+    body { margin:0; font:16px/1.5 'Inter', Arial, sans-serif; color:var(--ink); background:var(--page); }
+    h1, h2, h3, .brand { font-family:'Space Grotesk', Verdana, sans-serif; }
     :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:14px 0; }
-    .card h3 { margin:0; }
-    .meta { color:var(--muted); margin:2px 0 10px; }
-    ul.pratos { list-style:none; padding:0; margin:0; }
-    ul.pratos li { padding:8px 0; border-top:1px solid var(--line); }
-    .badge { display:inline-block; font-weight:700; font-size:.85rem; padding:2px 8px; border-radius:6px; color:#fff; margin-right:8px; }
-    .SEGURO{background:var(--ok)} .ATENCAO{background:var(--warn)} .INSEGURO{background:var(--bad)} .DESCONHECIDO{background:var(--unk)}
-    .motivo { color:var(--muted); font-size:.92rem; }
-    .aviso { font-size:.9rem; color:var(--muted); }
+    .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+    [hidden] { display:none !important; }
+
+    header { background:var(--ink); color:#EEF2EF; padding:32px 0 44px; }
+    .eyebrow { font-family:'Space Grotesk', Verdana, sans-serif; font-size:13px; font-weight:600; letter-spacing:2px;
+               text-transform:uppercase; color:var(--accent-light); margin:0 0 8px; }
+    header h1 { margin:0; font-size:42px; line-height:1.05; letter-spacing:-1px; }
+    header p.lead { margin:10px 0 0; max-width:620px; color:#C9D6CE; font-size:17px; }
+
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; margin-top:-24px; }
+    .section-title { font-family:'Space Grotesk', Verdana, sans-serif; font-weight:600; font-size:17px; margin:0 0 10px; }
+    .block { margin-bottom:22px; }
+    .origem { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; color:var(--soft); }
+    .origem strong { color:var(--ink); }
+    .search { display:flex; gap:8px; flex-wrap:wrap; }
+    .search input { flex:1; min-width:220px; font:inherit; padding:10px 14px; border:1.5px solid var(--line); border-radius:10px; background:var(--chip); color:var(--ink); }
+    button { font:600 15px 'Space Grotesk', Verdana, sans-serif; border-radius:10px; cursor:pointer; padding:10px 16px; }
+    button.secondary { background:var(--card); color:var(--ink); border:1.5px solid var(--line); }
+    button.secondary:hover { border-color:var(--ink); }
+    button.primary { padding:12px 26px; border:0; background:var(--accent); color:#FBF9F4; font-size:16px; }
+    button.primary:hover { background:var(--accent-dark); }
+    ul.sugestoes { list-style:none; margin:10px 0 0; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    ul.sugestoes li + li { border-top:1px solid var(--line); }
+    ul.sugestoes button { width:100%; text-align:left; border:0; border-radius:0; background:var(--card); font:400 15px 'Inter', Arial, sans-serif; padding:10px 14px; }
+    ul.sugestoes button:hover { background:var(--tint); }
+
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip { position:relative; }
+    .chip input { position:absolute; opacity:0; width:1px; height:1px; }
+    .chip span { display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border:1.5px solid var(--line);
+                 border-radius:999px; background:var(--chip); cursor:pointer; font-size:15px; user-select:none; }
+    .chip span::before { content:""; width:14px; height:14px; border-radius:4px; border:1.5px solid var(--soft); background:var(--card); }
+    .chip input:checked + span { background:var(--ink); color:#EEF2EF; border-color:var(--ink); }
+    .chip input:checked + span::before { background:var(--accent-light); border-color:var(--accent-light); }
+    .chip input:focus-visible + span { outline:3px solid var(--focus); outline-offset:2px; }
+    .hint { margin:8px 0 0; color:var(--soft); font-size:14px; }
+    .row { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+    select { font:inherit; padding:9px 12px; border:1.5px solid var(--line); border-radius:10px; background:var(--chip); color:var(--ink); }
+    label.inline { display:inline-flex; align-items:center; gap:8px; color:var(--soft); }
+
+    .legend { display:flex; flex-wrap:wrap; gap:14px; margin:26px 0 6px; font-size:14px; color:var(--soft); }
+    .legend span { display:inline-flex; align-items:center; gap:6px; }
+    .badge { display:inline-block; font:700 13px 'Space Grotesk', Verdana, sans-serif; color:#FBF9F4; padding:3px 9px; border-radius:6px; white-space:nowrap; }
+    .SEGURO { background:var(--ok); } .ATENCAO { background:var(--warn); } .INSEGURO { background:var(--bad); } .DESCONHECIDO { background:var(--unk); }
+
+    #resumo { font-family:'Space Grotesk', Verdana, sans-serif; font-size:20px; font-weight:600; margin:22px 0 4px; }
+    .status { color:var(--soft); margin:6px 0; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin:12px 0; }
+    .card-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+    .card h3 { margin:0; font-size:21px; }
+    .meta { margin:3px 0 0; color:var(--soft); font-size:15px; }
+    .dist { font:600 14px 'Space Grotesk', Verdana, sans-serif; background:var(--tint); padding:4px 10px; border-radius:999px; white-space:nowrap; }
+    .verdict { display:flex; gap:10px; align-items:flex-start; margin-top:12px; }
+    ul.motivos { margin:0; padding-left:18px; color:var(--soft); font-size:14px; }
+    .links { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .links a { display:inline-flex; align-items:center; gap:6px; font:600 14px 'Space Grotesk', Verdana, sans-serif; text-decoration:none; border-radius:10px; padding:7px 12px; }
+    a.maps { color:var(--accent-dark); border:1.5px solid var(--accent); }
+    a.maps:hover { background:var(--accent); color:#FBF9F4; }
+    a.osm { color:var(--soft); border:1.5px solid var(--line); }
+    a.osm:hover { border-color:var(--ink); color:var(--ink); }
+    footer { color:var(--soft); font-size:13px; padding:28px 0 48px; }
+    footer a { color:var(--soft); }
   </style>
 </head>
 <body>
 <header>
-  <h1>Prato Seguro</h1>
-  <p>Restaurantes com pratos seguros para quem é celíaco, intolerante à lactose ou alérgico.</p>
+  <div class="wrap">
+    <p class="eyebrow">Na dúvida, nunca “Seguro”</p>
+    <h1 class="brand">Prato Seguro</h1>
+    <p class="lead">Restaurantes reais perto de você, avaliados para quem é celíaco, intolerante à lactose ou alérgico.</p>
+  </div>
 </header>
-<main>
-  <form id="busca">
-    <fieldset>
-      <legend>Minhas restrições</legend>
-      <div class="grid" id="restricoes"></div>
-      <p class="aviso">Intolerância à lactose tolera traços por padrão. Marque "sem tolerância a traços" se a sua for severa.</p>
-      <label><input type="checkbox" id="lactoseSevera"> Lactose: sem tolerância a traços</label>
-    </fieldset>
-    <button type="submit">Buscar restaurantes</button>
+
+<main class="wrap">
+  <form id="busca" class="panel">
+    <div class="block">
+      <p class="section-title">Onde você está?</p>
+      <p class="origem" aria-live="polite"><span id="origemTexto">Obtendo sua localização…</span></p>
+      <div class="search">
+        <input id="endereco" type="search" aria-label="Endereço, bairro ou cidade" placeholder="Digite um endereço, bairro ou cidade" autocomplete="street-address">
+        <button type="button" class="secondary" id="buscarLocal">Buscar local</button>
+        <button type="button" class="secondary" id="usarGps">Usar minha localização</button>
+      </div>
+      <ul class="sugestoes" id="sugestoes" hidden></ul>
+    </div>
+
+    <div class="block">
+      <p class="section-title">Minhas restrições</p>
+      <div class="chips" id="restricoes"></div>
+      <div class="chips" style="margin-top:10px">
+        <label class="chip"><input type="checkbox" id="lactoseSevera"><span>Lactose: sem tolerância a traços</span></label>
+      </div>
+    </div>
+
+    <div class="block row">
+      <label class="inline">Distância máxima
+        <select id="raio">
+          <option value="1">1 km</option>
+          <option value="3" selected>3 km</option>
+          <option value="5">5 km</option>
+        </select>
+      </label>
+      <label class="inline"><input type="checkbox" id="mostrarSemInfo"> Mostrar também restaurantes sem informação</label>
+    </div>
+
+    <button type="submit" class="primary">Buscar restaurantes</button>
   </form>
-  <section aria-labelledby="titulo-resultados">
-    <h2 id="titulo-resultados">Resultados</h2>
-    <div id="resultados" aria-live="polite"><p class="aviso">Marque ao menos uma restrição e busque.</p></div>
+
+  <div class="legend" aria-label="Legenda dos vereditos">
+    <span><span class="badge SEGURO">Seguro</span> declara cardápio livre do alérgeno</span>
+    <span><span class="badge ATENCAO">Atenção</span> tem opções, sem garantia contra traços</span>
+    <span><span class="badge INSEGURO">Inseguro</span> declara não ter opções</span>
+    <span><span class="badge DESCONHECIDO">Sem informação</span> nada declarado no mapa</span>
+  </div>
+
+  <section aria-labelledby="resumo">
+    <h2 id="resumo">Resultados</h2>
+    <div id="resultados" aria-live="polite"><p class="status">Escolha a localização e ao menos uma restrição.</p></div>
   </section>
 </main>
+
+<footer class="wrap">
+  Dados de restaurantes © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">colaboradores do OpenStreetMap</a> (ODbL). Busca de endereços: Nominatim.
+  As marcações são feitas pela comunidade e podem estar incompletas ou desatualizadas: confirme com o restaurante antes de pedir.
+</footer>
+
 <script>
   const NOMES = {
     CELIACO:"Doença celíaca (glúten)", INTOLERANCIA_LACTOSE:"Intolerância à lactose",
@@ -58,32 +149,115 @@
     ALERGIA_AMENDOIM:"Alergia a amendoim", ALERGIA_CASTANHAS:"Alergia a castanhas",
     ALERGIA_OVO:"Alergia a ovo", ALERGIA_SOJA:"Alergia a soja" };
   const ROTULO = { SEGURO:"Seguro", ATENCAO:"Atenção", INSEGURO:"Inseguro", DESCONHECIDO:"Sem informação" };
-  const box = document.getElementById("restricoes");
-  fetch("/api/restricoes").then(r => r.json()).then(lista => {
-    box.innerHTML = lista.map(r => `<label><input type="checkbox" name="restricoes" value="${r}"> ${NOMES[r] || r}</label>`).join("");
-  });
+  const COZINHA = { pizza:"Pizzaria", japanese:"Japonesa", sushi:"Japonesa", brazilian:"Brasileira", regional:"Regional",
+    italian:"Italiana", burger:"Hambúrguer", vegan:"Vegana", vegetarian:"Vegetariana", "coffee shop":"Café",
+    chinese:"Chinesa", arab:"Árabe", lebanese:"Libanesa", mexican:"Mexicana", bakery:"Padaria", sandwich:"Lanches",
+    steak_house:"Churrascaria", "steak house":"Churrascaria", seafood:"Frutos do mar", korean:"Coreana", thai:"Tailandesa",
+    french:"Francesa", portuguese:"Portuguesa", ice_cream:"Sorveteria", "ice cream":"Sorveteria", chicken:"Frango",
+    juice:"Sucos", healthy:"Saudável", indian:"Indiana", peruvian:"Peruana", asian:"Asiática" };
+  const PIN = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  document.getElementById("busca").addEventListener("submit", async ev => {
-    ev.preventDefault();
+  const km = d => d < 1 ? Math.round(d * 1000) + " m" : d.toFixed(1).replace(".", ",") + " km";
+
+  let origem = null;
+  let ultimos = [];
+  const $ = id => document.getElementById(id);
+
+  fetch("/api/restricoes").then(r => r.json()).then(lista => {
+    $("restricoes").innerHTML = lista.map(r =>
+      `<label class="chip"><input type="checkbox" name="restricoes" value="${r}"><span>${NOMES[r] || r}</span></label>`).join("");
+  });
+
+  function definirOrigem(lat, lon, nome) {
+    origem = { lat, lon, nome };
+    $("origemTexto").innerHTML = `${PIN} Perto de: <strong>${esc(nome)}</strong>`;
+    $("sugestoes").hidden = true;
+    if (document.querySelector("input[name=restricoes]:checked")) buscar();
+  }
+
+  function usarGps() {
+    if (!navigator.geolocation) { $("origemTexto").textContent = "Seu navegador não informa a localização. Digite um endereço."; return; }
+    $("origemTexto").textContent = "Obtendo sua localização…";
+    navigator.geolocation.getCurrentPosition(
+      p => definirOrigem(p.coords.latitude, p.coords.longitude, "sua localização atual"),
+      () => { $("origemTexto").textContent = "Não foi possível obter sua localização. Digite um endereço, bairro ou cidade."; },
+      { timeout: 10000 });
+  }
+
+  async function buscarLocal() {
+    const q = $("endereco").value.trim();
+    const lista = $("sugestoes");
+    if (q.length < 3) { lista.hidden = false; lista.innerHTML = '<li><button type="button" disabled>Digite ao menos 3 letras.</button></li>'; return; }
+    lista.hidden = false; lista.innerHTML = '<li><button type="button" disabled>Procurando…</button></li>';
+    const resp = await fetch("/api/local?q=" + encodeURIComponent(q));
+    const dados = await resp.json();
+    if (!resp.ok) { lista.innerHTML = `<li><button type="button" disabled>${esc(dados.erro)}</button></li>`; return; }
+    if (!dados.length) { lista.innerHTML = '<li><button type="button" disabled>Nenhum lugar encontrado. Tente outro endereço.</button></li>'; return; }
+    lista.innerHTML = dados.map((l, i) => `<li><button type="button" data-i="${i}">${PIN} ${esc(l.nome)}</button></li>`).join("");
+    lista.querySelectorAll("button[data-i]").forEach(b => b.addEventListener("click", () => {
+      const l = dados[Number(b.dataset.i)];
+      $("endereco").value = l.nome.split(",")[0];
+      definirOrigem(l.lat, l.lon, l.nome);
+    }));
+  }
+
+  function render() {
+    const out = $("resultados"), resumo = $("resumo");
+    const mostrarTodos = $("mostrarSemInfo").checked;
+    const comInfo = ultimos.filter(r => r.veredito !== "DESCONHECIDO");
+    const lista = mostrarTodos ? ultimos : comInfo;
+    const raio = $("raio").value;
+    resumo.textContent = `${lista.length} restaurante${lista.length === 1 ? "" : "s"} a até ${raio} km`;
+    if (!lista.length) {
+      out.innerHTML = ultimos.length
+        ? `<p class="status">Nenhum restaurante perto daqui tem informação para o seu perfil no mapa. Marque “Mostrar também restaurantes sem informação” ou aumente a distância.</p>`
+        : `<p class="status">Nenhum restaurante encontrado no mapa nesse raio. Aumente a distância ou tente outro local.</p>`;
+      return;
+    }
+    out.innerHTML = lista.map(r => `
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>${esc(r.nome)}</h3>
+            <p class="meta">${[r.cozinha ? esc(COZINHA[r.cozinha] || r.cozinha) : "", r.endereco ? esc(r.endereco) : "Endereço não informado no mapa"].filter(Boolean).join(" · ")}</p>
+          </div>
+          <span class="dist">${km(r.distanciaKm)}</span>
+        </div>
+        <div class="verdict">
+          <span class="badge ${r.veredito}">${ROTULO[r.veredito]}</span>
+          <ul class="motivos">${r.motivos.map(m => `<li>${esc(m)}</li>`).join("")}</ul>
+        </div>
+        <div class="links">
+          <a class="maps" href="${esc(r.mapsUrl)}" target="_blank" rel="noopener noreferrer">${PIN} Abrir no Google Maps</a>
+          <a class="osm" href="${esc(r.osmUrl)}" target="_blank" rel="noopener noreferrer">Ver no OpenStreetMap</a>
+        </div>
+      </article>`).join("");
+  }
+
+  async function buscar() {
+    const out = $("resultados");
     const params = new URLSearchParams();
     document.querySelectorAll("input[name=restricoes]:checked").forEach(c => params.append("restricoes", c.value));
-    if (document.getElementById("lactoseSevera").checked) params.append("severas", "INTOLERANCIA_LACTOSE");
-    const out = document.getElementById("resultados");
-    if (![...params.keys()].length) { out.innerHTML = '<p class="aviso">Marque ao menos uma restrição.</p>'; return; }
+    if ($("lactoseSevera").checked) params.append("severas", "INTOLERANCIA_LACTOSE");
+    if (!origem) { out.innerHTML = '<p class="status">Primeiro escolha a localização: use a sua ou digite um endereço.</p>'; return; }
+    if (![...params.keys()].length) { out.innerHTML = '<p class="status">Marque ao menos uma restrição.</p>'; return; }
+    params.set("lat", origem.lat); params.set("lon", origem.lon); params.set("raioKm", $("raio").value);
+    $("resumo").textContent = "Resultados";
+    out.innerHTML = '<p class="status">Consultando restaurantes no OpenStreetMap…</p>';
     const resp = await fetch("/api/restaurantes?" + params);
     const dados = await resp.json();
-    if (!resp.ok) { out.innerHTML = `<p>${esc(dados.erro)}</p>`; return; }
-    if (!dados.length) { out.innerHTML = "<p>Nenhum restaurante com prato seguro para esse perfil.</p>"; return; }
-    out.innerHTML = dados.map(r => `
-      <article class="card">
-        <h3>${esc(r.nome)}</h3>
-        <p class="meta">${esc(r.bairro)}, ${esc(r.cidade)} · ${r.pratosSeguros} prato(s) seguro(s), ${r.pratosAtencao} em atenção</p>
-        <ul class="pratos">${r.pratos.map(p => `
-          <li><span class="badge ${p.veredito}">${ROTULO[p.veredito]}</span>${esc(p.nome)}
-          ${p.motivos.length ? `<div class="motivo">${p.motivos.map(esc).join("; ")}</div>` : ""}</li>`).join("")}
-        </ul>
-      </article>`).join("");
-  });
+    if (!resp.ok) { out.innerHTML = `<p class="status">${esc(dados.erro)}</p>`; return; }
+    ultimos = dados;
+    render();
+  }
+
+  $("busca").addEventListener("submit", ev => { ev.preventDefault(); buscar(); });
+  $("buscarLocal").addEventListener("click", buscarLocal);
+  $("endereco").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); buscarLocal(); } });
+  $("usarGps").addEventListener("click", usarGps);
+  $("mostrarSemInfo").addEventListener("change", () => { if (ultimos.length) render(); });
+  $("raio").addEventListener("change", () => { if (origem && ultimos.length) buscar(); });
+  usarGps();
 </script>
 </body>
 </html>

@@ -12,6 +12,7 @@
             <Package name="br.com.pratoseguro.api"/>
             <Package name="br.com.pratoseguro.config"/>
             <Package name="br.com.pratoseguro.repository"/>
+            <Package name="br.com.pratoseguro.osm"/>
         </Or>
         <Bug pattern="EI_EXPOSE_REP2"/>
     </Match>

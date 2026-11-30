@@ -36,6 +36,35 @@ public class SafetyEvaluator {
                 .orElseGet(() -> checkFreshness(dish));
     }
 
+    /**
+     * Avalia um restaurante real pela declaração do restaurante como um todo (sem cardápio por prato).
+     * Mesmo princípio: na dúvida, nunca SEGURO.
+     */
+    public SafetyAssessment evaluatePlace(DietDeclaration diet, UserProfile profile) {
+        List<String> motivos = new ArrayList<>();
+        int pior = 0;
+        for (Allergen a : profile.allergens()) {
+            String nome = a.nomeExibicao();
+            switch (diet.supportFor(a)) {
+                case ONLY -> motivos.add("Declara cardápio 100% sem " + nome);
+                case YES -> {
+                    motivos.add("Tem opções sem " + nome + "; risco de contaminação cruzada não informado");
+                    pior = Math.max(pior, 1);
+                }
+                case NO -> {
+                    motivos.add("Informa que não tem opções sem " + nome);
+                    pior = Math.max(pior, 3);
+                }
+                default -> {
+                    motivos.add("Sem informação sobre " + nome);
+                    pior = Math.max(pior, 2);
+                }
+            }
+        }
+        Verdict[] porGravidade = {Verdict.SEGURO, Verdict.ATENCAO, Verdict.DESCONHECIDO, Verdict.INSEGURO};
+        return new SafetyAssessment(porGravidade[pior], motivos);
+    }
+
     private Optional<SafetyAssessment> checkIngredients(Dish dish, Set<Allergen> alergenosDoPerfil) {
         List<String> motivos = new ArrayList<>();
         for (Allergen a : dish.contains()) {

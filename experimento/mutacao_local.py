@@ -31,7 +31,7 @@ import subprocess
 import sys
 import tempfile
 
-ALVOS = ["SafetyEvaluator.java", "UserProfile.java", "RestaurantFinder.java", "Dish.java"]
+ALVOS = ["SafetyEvaluator.java", "UserProfile.java", "RestaurantFinder.java", "Dish.java", "GeoPoint.java", "DietSupport.java", "DietDeclaration.java"]
 PACOTE = "src/main/java/br/com/pratoseguro/domain"
 
 OPERADORES = [
