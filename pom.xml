@@ -100,7 +100,7 @@
                                 <rule>
                                     <element>PACKAGE</element>
                                     <includes>
-                                        <include>br.com.pratoseguro.domain</include>
+                                        <include>br?com?pratoseguro?domain</include>
                                     </includes>
                                     <limits>
                                         <limit>
