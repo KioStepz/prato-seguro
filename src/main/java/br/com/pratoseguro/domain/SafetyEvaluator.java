@@ -30,6 +30,10 @@ public class SafetyEvaluator {
                 return new SafetyAssessment(Verdict.ATENCAO, List.of("Pode conter traços de " + a));
             }
         }
+        if (dish.lastVerified() == null
+                || java.time.temporal.ChronoUnit.DAYS.between(dish.lastVerified(), java.time.LocalDate.now(clock)) > 180) {
+            return new SafetyAssessment(Verdict.ATENCAO, List.of("Informação verificada há mais de 180 dias"));
+        }
         return new SafetyAssessment(Verdict.SEGURO, List.of());
     }
 }
